@@ -173,7 +173,9 @@ TextView/
 │       └── components/    # 預設編輯抽屜、設定表單、排版預覽
 ├── options.html           # 設定頁的 HTML 入口
 ├── index.html             # 官方網站（GitHub Pages）：功能說明、線上排版示範、安裝教學、下載連結
-├── site/css/              # 介紹網站的樣式
+├── site/                  # 官網的樣式（css/）、腳本（js/）與社群分享圖（og-image.png）
+├── sitemap.xml            # 官網的網站地圖，可提交到 Google Search Console
+├── .nojekyll              # 讓 GitHub Pages 直接提供原始檔，不經 Jekyll 轉換
 ├── scripts/
 │   ├── dev.js             # npm run dev：同時監看兩個打包設定
 │   └── package.js         # npm run package：測試、打包並產生 releases/ 裡的 zip

@@ -3,17 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>字讀 TextView — 專為中英混排設計的 Chrome 網頁閱讀模式</title>
-  <meta name="description" content="一鍵把雜亂的網頁變成乾淨、好讀、可獨立微調中英文排版的閱讀模式。閱讀介面無第三方函式庫、本機儲存、支援 7 種格式匯出的 Chrome 擴充功能。">
+  <title>字讀 TextView｜中英混排的 Chrome 閱讀模式擴充功能</title>
+  <meta name="description" content="專為繁體中文與英文混排設計的 Chrome 閱讀模式擴充功能。一鍵擷取正文、過濾廣告，中英文分別調整字型、字級與行高，支援 Markdown、PDF 等 7 種匯出，設定只存本機。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Bruce Yang">
+  <meta name="theme-color" content="#13243b">
+  <link rel="canonical" href="https://bruce-yang-422.github.io/TextView/">
+
+  <!-- Social sharing: Facebook, LINE, Slack, Discord read Open Graph; X reads the twitter:* tags. -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="字讀 TextView — 專為中英混排設計的 Chrome 網頁閱讀模式">
+  <meta property="og:site_name" content="字讀 TextView">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://bruce-yang-422.github.io/TextView/">
+  <meta property="og:title" content="字讀 TextView｜中英混排的 Chrome 閱讀模式擴充功能">
   <meta property="og:description" content="一鍵過濾雜訊與廣告，繁體中文與英文獨立設定字型、字級、字距與行高，並支援 Markdown、HTML、JSON、PNG 截圖與 PDF 匯出。">
-  <meta property="og:image" content="./public/assets/icon-128.png">
+  <meta property="og:image" content="https://bruce-yang-422.github.io/TextView/site/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="字讀 TextView：專為繁體中文與英文混排設計的 Chrome 閱讀模式擴充功能">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="字讀 TextView｜中英混排的 Chrome 閱讀模式擴充功能">
+  <meta name="twitter:description" content="專為繁體中文與英文混排設計的 Chrome 閱讀模式擴充功能。一鍵擷取正文、過濾廣告，中英文分別調整字型、字級與行高，支援 Markdown、PDF 等 7 種匯出，設定只存本機。">
+  <meta name="twitter:image" content="https://bruce-yang-422.github.io/TextView/site/og-image.png">
+
   <link rel="icon" type="image/svg+xml" href="./public/assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./public/assets/icon-32.png">
   <link rel="apple-touch-icon" href="./public/assets/icon-128.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://bruce-yang-422.github.io/TextView/#website",
+        "url": "https://bruce-yang-422.github.io/TextView/",
+        "name": "字讀 TextView",
+        "inLanguage": "zh-Hant"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://bruce-yang-422.github.io/TextView/#app",
+        "name": "字讀 TextView",
+        "alternateName": "TextView",
+        "description": "專為繁體中文與英文混排設計的 Chrome 閱讀模式擴充功能。一鍵擷取正文、過濾廣告，中英文分別調整字型、字級與行高，支援 Markdown、PDF 等 7 種匯出，設定只存本機。",
+        "url": "https://bruce-yang-422.github.io/TextView/",
+        "image": "https://bruce-yang-422.github.io/TextView/site/og-image.png",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "閱讀模式（Reader mode）",
+        "operatingSystem": "Chrome 116+, Microsoft Edge, Brave",
+        "softwareVersion": "0.1.0",
+        "downloadUrl": "https://github.com/bruce-yang-422/TextView/releases/download/v0.1.0/textview-v0.1.0.zip",
+        "releaseNotes": "https://github.com/bruce-yang-422/TextView/releases/tag/v0.1.0",
+        "fileSize": "267KB",
+        "inLanguage": [
+          "zh-Hant",
+          "en"
+        ],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "TWD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Bruce Yang",
+          "url": "https://github.com/bruce-yang-422"
+        },
+        "sameAs": [
+          "https://github.com/bruce-yang-422/TextView"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Web fonts load without blocking the first paint; the system font shows until they arrive. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@500;700&display=swap" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@500;700&display=swap" media="print" onload="this.media='all'" referrerpolicy="no-referrer">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@500;700&display=swap" referrerpolicy="no-referrer"></noscript>
   <link rel="stylesheet" href="./site/css/tokens.css">
   <link rel="stylesheet" href="./site/css/main.css">
   <link rel="stylesheet" href="./site/css/demo.css">
@@ -28,7 +99,7 @@
 
   <header class="site-header">
     <div class="container nav-inner">
-      <a class="brand" href="#" aria-label="字讀 TextView 首頁">
+      <a class="brand" href="./" aria-label="字讀 TextView 首頁">
         <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
           <rect x="4" y="4" width="120" height="120" rx="28" fill="#13243B"/>
           <path d="M30 29h68v12H70v29H58V41H30z" fill="#F8FAFC"/>
