@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://bruce-yang-422.github.io/TextView/"><strong>官方網站</strong></a> ·
-  <a href="https://github.com/bruce-yang-422/TextView/releases">下載</a> ·
+  <a href="https://github.com/bruce-yang-422/TextView/releases/download/v0.1.0/textview-v0.1.0.zip">下載 v0.1.0</a> ·
   <a href="#安裝">安裝說明</a>
 </p>
 
 <p align="center">
   <a href="https://bruce-yang-422.github.io/TextView/"><img alt="官方網站" src="https://img.shields.io/badge/官方網站-bruce--yang--422.github.io-206653"></a>
   <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <a href="https://github.com/bruce-yang-422/TextView/releases/tag/v0.1.0"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue"></a>
   <img alt="Chrome 116+" src="https://img.shields.io/badge/Chrome-116%2B-4285F4">
   <img alt="Tests: Vitest" src="https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white">
 </p>
@@ -57,7 +57,7 @@
 
 ### 下載安裝（一般使用者）
 
-1. 到 [GitHub Releases](https://github.com/bruce-yang-422/TextView/releases) 下載最新版的 `textview-v<版本>.zip`。
+1. 下載最新版：[textview-v0.1.0.zip](https://github.com/bruce-yang-422/TextView/releases/download/v0.1.0/textview-v0.1.0.zip)（[版本說明](https://github.com/bruce-yang-422/TextView/releases/tag/v0.1.0)；歷來版本見 [Releases](https://github.com/bruce-yang-422/TextView/releases)）。
 2. 解壓縮到一個**固定的資料夾**，例如 `文件/字讀`。之後不要刪除或搬移這個資料夾，否則擴充功能會失效。
 3. 在 Chrome 開啟 `chrome://extensions`，打開右上角的 **開發人員模式**。
 4. 點選 **載入未封裝項目**，選擇剛才解壓縮的資料夾（裡面有 `manifest.json` 的那一層）。
