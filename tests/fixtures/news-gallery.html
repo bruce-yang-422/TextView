@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- 新聞網站的輪播相簿結構（依明報文章頁整理）：
+     - 相簿 #topimage 預設被 CSS 隱藏，要等頁面腳本執行 $('#topimage').show() 才出現；
+     - 每張投影片都是 display:none，腳本只顯示目前那一張；
+     - 圖片用 data-original 延遲載入，src 是灰色佔位圖；
+     - 正文在相簿後面的兄弟元素 article.txt4，不在相簿裡。 -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>東涌酒店推任食火鍋 - 示範新聞</title>
+  <meta property="og:title" content="東涌酒店推任食火鍋">
+  <style>#topimage, #lower { display:none; }</style>
+</head>
+<body>
+  <div id="bkg_wrapper"><div id="outer_wrapper">
+    <div id="header"><div class="menu"><a href="/news">要聞</a> <a href="/finance">經濟</a> <a href="/life">副刊</a></div></div>
+    <div id="maincontent_container"><div id="maincontent"><div class="group">
+      <div class="col span_8_of_12 left_col2023">
+        <div id="blockcontent" class="incontent">
+          <div id="articleTop"></div>
+          <hgroup><h1>東涌酒店推任食火鍋</h1></hgroup>
+          <div id="date" class="colleft mt-1">2026年11月25日星期三</div>
+          <div id="topimage">
+            <div class="album_big"><div class="ImageTable13_album"><div class="ImageDiv"><div id="zoomedimg">
+              <div id="zoom_1" class="imgLiquidNoFill imgLiquid photoresize_H387" style="display:none;position:relative;">
+                <a class="fancybox" href="https://img.example.com/news/hotpot-1.jpg"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-1.jpg" alt="一人一鍋自選鍋底。"></a>
+              </div>
+              <div id="zoom_2" class="imgLiquidNoFill imgLiquid photoresize_H387" style="display:none;position:relative;">
+                <a class="fancybox" href="https://img.example.com/news/hotpot-2.jpg"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-2.jpg" alt="用餐環境寬敞。"></a>
+              </div>
+              <div id="zoom_3" class="imgLiquidNoFill imgLiquid photoresize_H387" style="display:none;position:relative;">
+                <a class="fancybox" href="https://img.example.com/news/hotpot-3.jpg"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-3.jpg" alt="素食者可選擇野菌湯。"></a>
+              </div>
+              <div id="zoom_4" class="imgLiquidNoFill imgLiquid photoresize_H387" style="display:none;position:relative;">
+                <a class="fancybox" href="https://img.example.com/news/hotpot-4.jpg"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-4.jpg" alt="周末材料升級。"></a>
+              </div>
+              <div class="slide_cap1 color_white txt1"></div>
+            </div></div></div></div>
+            <div class="slide_carousel responsive"><div id="foo_topimage_thumbs" class="box_pad">
+              <figure class="boxSep"><div class="imgLiquidNoFill imgLiquid photoresize_H75"><a class="zoomimg" href="javascript:void(0)"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-1-thumb.jpg"></a></div></figure>
+              <figure class="boxSep"><div class="imgLiquidNoFill imgLiquid photoresize_H75"><a class="zoomimg" href="javascript:void(0)"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-2-thumb.jpg"></a></div></figure>
+              <figure class="boxSep"><div class="imgLiquidNoFill imgLiquid photoresize_H75"><a class="zoomimg" href="javascript:void(0)"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-3-thumb.jpg"></a></div></figure>
+              <figure class="boxSep"><div class="imgLiquidNoFill imgLiquid photoresize_H75"><a class="zoomimg" href="javascript:void(0)"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/news/hotpot-4-thumb.jpg"></a></div></figure>
+            </div></div>
+            <a class="prev" id="foo_topimage_prev" href="#"><span>prev</span></a><a class="next" id="foo_topimage_next" href="#"><span>next</span></a>
+          </div>
+          <article class="txt4">
+            <div id="upper">
+              <p>【示範新聞】天氣終於轉涼，正是圍爐打邊爐的好時候。東涌一家四星酒店的自助餐廳，近日推出任飲任食火鍋，客人一人一鍋自選鍋底，自助夾取配料，另有多款小食與甜品。</p>
+            </div>
+            <div id="lower" class="articlelogin">
+              <p>餐廳提供四款湯底，包括喇沙湯、花雕雞湯、野菌湯及麻辣湯，配料超過三十款，周六日更會升級部分海鮮與肉類。記者試食後認為，喇沙湯味道濃郁，適合喜歡重口味的食客。</p>
+              <p>除了火鍋，餐廳亦準備了炸物、點心及甜品，汽水與啤酒任飲。餐廳表示，推廣期至明年二月，平日晚市每位收費四百多元，周末另設附加費。</p>
+            </div>
+          </article>
+          <div class="article_slider_wrapper"><div id="foo_topimage">
+            <a href="/news/1"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/thumb/a.jpg"> 其他新聞一</a>
+            <a href="/news/2"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/thumb/b.jpg"> 其他新聞二</a>
+            <a href="/news/3"><img class="lazy" src="../image/grey.gif" data-original="https://img.example.com/thumb/c.jpg"> 其他新聞三</a>
+          </div></div>
+        </div>
+      </div>
+    </div></div></div>
+  </div></div>
+</body>
+</html>

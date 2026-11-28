@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">字讀 TextView</title>
+  <desc id="description">深藍圓角底上的白色字母 T 與薄荷綠文字列</desc>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#13243B"/>
+  <path d="M30 29h68v12H70v29H58V41H30z" fill="#F8FAFC"/>
+  <rect x="30" y="80" width="68" height="10" rx="5" fill="#76E2C1"/>
+  <rect x="30" y="99" width="43" height="10" rx="5" fill="#76E2C1"/>
+</svg>

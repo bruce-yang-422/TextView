@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- 一般新聞頁的常見雜訊：正文被廣告切成兩段、文末「延伸閱讀」連結列表、側欄熱門文章、
+     用 CSS class 隱藏的行動版選單，以及 lazy-load 與 <picture> 的回應式圖片。 -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>城市綠地新規上路 | 示範日報</title>
+  <meta name="author" content="林小華">
+  <meta property="article:published_time" content="2026-11-20T08:30:00+08:00">
+  <style>.drawer { display:none; }</style>
+</head>
+<body>
+  <div class="drawer mobile-menu"><p>行動版選單</p><a href="/1">國際</a><a href="/2">財經</a></div>
+  <div class="site-header"><div class="menu"><a href="/a">首頁</a><a href="/b">國際</a><a href="/c">財經</a></div></div>
+  <div class="layout">
+    <div class="col">
+      <h1>城市綠地新規上路</h1>
+      <div class="story-part">
+        <p>市政府宣布，新版都市綠地規範將於下個月正式上路，新建案必須保留至少三成的透水鋪面，並在屋頂或立面設置綠化設施。</p>
+        <p>都市發展局表示，新規範參考了多個國際城市的經驗，預期能有效降低夏季熱島效應，同時減輕豪雨時排水系統的負擔。</p>
+      </div>
+      <div class="ad-slot"><span>廣告</span><a href="https://ads.example.com/click"><img src="https://ads.example.com/banner.gif" width="300" height="250" alt=""></a></div>
+      <figure><img data-src="/images/park.jpg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="市區公園"><figcaption>新規範要求新建案保留透水鋪面。</figcaption></figure>
+      <div class="story-part">
+        <p>不過建築業者擔心，綠化設施將增加興建與維護成本，最終可能反映在房價上。部分業者建議政府提供容積獎勵，以降低衝擊。</p>
+        <p>環保團體則肯定新規範的方向，但認為應該同步檢討既有建物的改善措施，否則效果有限。</p>
+        <picture><source srcset="/images/roof-800.webp 800w, /images/roof-1600.webp 1600w"><img src="/images/roof.jpg" alt="屋頂綠化"></picture>
+        <img src="https://track.example.com/pixel.gif" width="1" height="1" alt="">
+      </div>
+      <h3>延伸閱讀</h3>
+      <ul><li><a href="/x1">別的新聞一</a></li><li><a href="/x2">別的新聞二</a></li><li><a href="/x3">別的新聞三</a></li></ul>
+      <p>延伸閱讀：<a href="/y">另一篇很吸引人的報導標題</a></p>
+    </div>
+    <div class="sidebar"><h2>熱門文章</h2><p>側欄的熱門文章摘要，看起來也像一段內文，但不屬於這篇報導。</p><a href="/z">熱門</a></div>
+  </div>
+  <div class="share-buttons"><a href="/share/fb">分享到 Facebook</a> <a href="/share/line">分享到 LINE</a></div>
+</body>
+</html>

@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-site-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字讀 TextView — 專為中英混排設計的 Chrome 網頁閱讀模式</title>
+  <meta name="description" content="一鍵把雜亂的網頁變成乾淨、好讀、可獨立微調中英文排版的閱讀模式。零執行期相依、本機儲存、支援 7 種格式匯出的 Chrome 擴充功能。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="字讀 TextView — 專為中英混排設計的 Chrome 網頁閱讀模式">
+  <meta property="og:description" content="一鍵過濾雜訊與廣告，繁體中文與英文獨立設定字型、字級、字距與行高，並支援 Markdown、HTML、JSON、PNG 截圖與 PDF 匯出。">
+  <meta property="og:image" content="./public/assets/icon-128.png">
+  <link rel="icon" type="image/svg+xml" href="./public/assets/icon.svg">
+  <link rel="apple-touch-icon" href="./public/assets/icon-128.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --brand-navy: #13243b;
+      --brand-mint: #76e2c1;
+      --brand-white: #f8fafc;
+
+      --bg: #edf2f7;
+      --surface: #f8fafc;
+      --surface-elevated: #ffffff;
+      --ink: #13243b;
+      --muted: #4b6178;
+      --border: #cbd7e3;
+      --border-soft: #dce5ee;
+      --hover: #e1f5ee;
+      --accent: #76e2c1;
+      --accent-ink: #13243b;
+      --focus: #206653;
+      --badge-bg: rgba(118, 226, 193, 0.24);
+      --badge-ink: #175444;
+      --shadow-sm: 0 2px 8px rgba(19, 36, 59, 0.06);
+      --shadow-md: 0 12px 32px rgba(19, 36, 59, 0.09);
+      --shadow-lg: 0 24px 56px rgba(19, 36, 59, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Noto Serif TC', 'PMingLiU', 'Songti TC', Georgia, serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+      color-scheme: light;
+    }
+
+    html[data-site-theme="sepia"] {
+      --bg: #e7dbc5;
+      --surface: #f2e8d5;
+      --surface-elevated: #f8f1e4;
+      --ink: #342a20;
+      --muted: #635342;
+      --border: #cbb99a;
+      --border-soft: #d9cbb1;
+      --hover: #eaddc6;
+      --accent: #c4e6d7;
+      --accent-ink: #1d3a32;
+      --focus: #235c50;
+      --badge-bg: rgba(35, 92, 80, 0.12);
+      --badge-ink: #235c50;
+      --shadow-sm: 0 2px 8px rgba(52, 42, 32, 0.06);
+      --shadow-md: 0 12px 32px rgba(52, 42, 32, 0.1);
+      --shadow-lg: 0 24px 56px rgba(52, 42, 32, 0.14);
+      color-scheme: light;
+    }
+
+    html[data-site-theme="dark"] {
+      --bg: #0d192a;
+      --surface: #13243b;
+      --surface-elevated: #182d49;
+      --ink: #ecf3fb;
+      --muted: #afbed0;
+      --border: #2c415a;
+      --border-soft: #22354c;
+      --hover: #213750;
+      --accent: #76e2c1;
+      --accent-ink: #13243b;
+      --focus: #76e2c1;
+      --badge-bg: rgba(118, 226, 193, 0.14);
+      --badge-ink: #76e2c1;
+      --shadow-sm: 0 2px 10px rgba(3, 9, 18, 0.32);
+      --shadow-md: 0 16px 36px rgba(3, 9, 18, 0.42);
+      --shadow-lg: 0 28px 60px rgba(3, 9, 18, 0.54);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: var(--focus);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: min(1140px, calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--brand-navy);
+      color: var(--brand-white);
+      padding: 0.6rem 1rem;
+      border-radius: 0 0 8px 0;
+      z-index: 100;
+    }
+    .skip-link:focus {
+      left: 0;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 4.25rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      flex: none;
+      display: block;
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      font-size: 1.15rem;
+    }
+
+    .brand-en {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--hover);
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .site-theme-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-elevated);
+    }
+
+    .swatch-btn {
+      width: 1.25rem;
+      height: 1.25rem;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      cursor: pointer;
+      transition: transform 0.15s ease, outline-color 0.15s ease;
+    }
+    .swatch-btn:hover { transform: scale(1.1); }
+    .swatch-btn[data-theme="light"] { background: #ffffff; }
+    .swatch-btn[data-theme="sepia"] { background: #f2e8d5; }
+    .swatch-btn[data-theme="dark"] { background: #13243b; }
+    .swatch-btn[aria-pressed="true"] {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: color-mix(in srgb, var(--accent) 85%, #000);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.95);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--hover);
+      border-color: var(--focus);
+    }
+
+    .btn-lg {
+      padding: 0.82rem 1.55rem;
+      font-size: 1rem;
+      border-radius: 12px;
+    }
+
+    .btn svg {
+      width: 1.1em;
+      height: 1.1em;
+      flex: none;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: clamp(3.2rem, 7vw, 5.5rem) 0 clamp(2.5rem, 5vw, 3.8rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: -120px 0 auto;
+      height: 460px;
+      background: radial-gradient(62% 72% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      text-align: center;
+      max-width: 820px;
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.34rem 0.9rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      border: 1px solid color-mix(in srgb, var(--focus) 24%, transparent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.4rem;
+    }
+
+    .eyebrow-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--focus);
+    }
+
+    .hero h1 {
+      margin: 0 0 1.15rem;
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 5.2vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: 0.015em;
+      text-wrap: balance;
+    }
+
+    .hero h1 .highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+
+    .hero h1 .highlight::after {
+      content: '';
+      position: absolute;
+      left: -0.05em;
+      right: -0.05em;
+      bottom: 0.1em;
+      height: 0.28em;
+      background: color-mix(in srgb, var(--accent) 55%, transparent);
+      border-radius: 4px;
+      z-index: -1;
+    }
+
+    .hero-lead {
+      margin: 0 auto 2rem;
+      max-width: 640px;
+      font-size: clamp(1.02rem, 1.8vw, 1.18rem);
+      color: var(--muted);
+      line-height: 1.85;
+      text-wrap: pretty;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 0 0 2.4rem;
+    }
+
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      max-width: 780px;
+      margin-inline: auto;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-item {
+      text-align: center;
+      padding: 0.5rem;
+    }
+
+    .trust-num {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trust-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ── Sections ── */
+    section {
+      padding: clamp(3rem, 6vw, 5rem) 0;
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+      text-align: center;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--focus);
+      margin-bottom: 0.45rem;
+    }
+
+    .section-head h2 {
+      margin: 0 0 0.7rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+      line-height: 1.3;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* ── Interactive Demo Showcase ── */
+    .demo-section {
+      padding-top: 0.5rem;
+    }
+
+    .demo-shell {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .browser-chrome {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chrome-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .chrome-dots span {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .chrome-dots span:nth-child(1) { background: #ef6f6c; }
+    .chrome-dots span:nth-child(2) { background: #f2be54; }
+    .chrome-dots span:nth-child(3) { background: #62c554; }
+
+    .chrome-address {
+      flex: 1 1 220px;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+      color: var(--muted);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.36rem 0.82rem;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-switch button[aria-pressed="true"] {
+      background: var(--brand-navy);
+      color: var(--brand-white);
+    }
+
+    html[data-site-theme="dark"] .mode-switch button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Cluttered Webpage View */
+    .cluttered-view {
+      background: #f3f4f6;
+      color: #1f2937;
+      padding: 1rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    .cluttered-view[hidden] { display: none; }
+
+    .fake-top-ad {
+      background: linear-gradient(90deg, #ffedd5, #fef3c7);
+      border: 1px dashed #d97706;
+      color: #92400e;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .fake-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      padding: 0.55rem 0.9rem;
+      background: #1f2937;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      margin-bottom: 0.9rem;
+    }
+
+    .fake-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .fake-main {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .fake-share-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.5rem 0 0.85rem;
+    }
+
+    .fake-chip {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .fake-main h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+      line-height: 1.35;
+    }
+
+    .fake-main p {
+      font-size: 0.87rem;
+      line-height: 1.48;
+      color: #374151;
+      margin: 0.65rem 0;
+    }
+
+    .fake-inline-ad {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      text-align: center;
+      margin: 0.8rem 0;
+    }
+
+    .fake-sidebar {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .fake-widget {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.8rem;
+      font-size: 0.78rem;
+      color: #4b5563;
+    }
+
+    .fake-widget strong {
+      display: block;
+      color: #111827;
+      margin-bottom: 0.45rem;
+      font-size: 0.82rem;
+    }
+
+    .fake-widget ul {
+      margin: 0;
+      padding-left: 1rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .fake-cookie {
+      margin-top: 0.85rem;
+      background: #111827;
+      color: #f9fafb;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .fake-cta-bar {
+      margin-top: 0.9rem;
+      text-align: center;
+    }
+
+    /* Authentic TextView Reader Demo (matches src/styles.js tokens) */
+    .tv-demo {
+      --tv-canvas: #edf2f7;
+      --tv-surface: #f8fafc;
+      --tv-ink: #13243b;
+      --tv-muted: #4b6178;
+      --tv-border: #cbd7e3;
+      --tv-hover: #e1f5ee;
+      --tv-accent: #76e2c1;
+      --tv-accent-ink: #13243b;
+      --tv-focus: #206653;
+
+      --zh-font: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      --zh-size: 18px;
+      --zh-spacing: 0.02em;
+      --zh-height: 1.85;
+
+      --en-font: 'Lora', Georgia, serif;
+      --en-size: 17px;
+      --en-spacing: 0em;
+      --en-height: 1.65;
+
+      --reader-width: 68ch;
+
+      display: flex;
+      flex-direction: column;
+      background: var(--tv-canvas);
+      color: var(--tv-ink);
+      min-height: 540px;
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tv-demo[hidden] { display: none; }
+
+    .tv-demo[data-theme="sepia"] {
+      --tv-canvas: #e7dbc5;
+      --tv-surface: #f2e8d5;
+      --tv-ink: #342a20;
+      --tv-muted: #635342;
+      --tv-border: #cbb99a;
+      --tv-hover: #eaddc6;
+      --tv-accent: #c4e6d7;
+      --tv-accent-ink: #1e3d35;
+      --tv-focus: #235c50;
+    }
+
+    .tv-demo[data-theme="dark"] {
+      --tv-canvas: #0d192a;
+      --tv-surface: #13243b;
+      --tv-ink: #ecf3fb;
+      --tv-muted: #afbed0;
+      --tv-border: #37485c;
+      --tv-hover: #25394d;
+      --tv-accent: #76e2c1;
+      --tv-accent-ink: #13243b;
+      --tv-focus: #76e2c1;
+    }
+
+    .tv-demo[data-toolbar="bottom"] { flex-direction: column-reverse; }
+    .tv-demo[data-toolbar="left"] { flex-direction: row; }
+    .tv-demo[data-toolbar="right"] { flex-direction: row-reverse; }
+
+    .tv-toolbar-wrap {
+      background: var(--tv-surface);
+      border-bottom: 1px solid var(--tv-border);
+      flex: none;
+      position: relative;
+      z-index: 4;
+    }
+
+    .tv-demo[data-toolbar="bottom"] .tv-toolbar-wrap {
+      border-bottom: 0;
+      border-top: 1px solid var(--tv-border);
+    }
+
+    .tv-demo[data-toolbar="left"] .tv-toolbar-wrap {
+      border-bottom: 0;
+      border-right: 1px solid var(--tv-border);
+      width: 4.25rem;
+    }
+
+    .tv-demo[data-toolbar="right"] .tv-toolbar-wrap {
+      border-bottom: 0;
+      border-left: 1px solid var(--tv-border);
+      width: 4.25rem;
+    }
+
+    .tv-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      padding: 0.6rem 1.15rem;
+    }
+
+    .tv-demo[data-toolbar="left"] .tv-toolbar,
+    .tv-demo[data-toolbar="right"] .tv-toolbar {
+      flex-direction: column;
+      padding: 0.75rem 0.35rem;
+      gap: 0.6rem;
+    }
+
+    .tv-demo[data-toolbar="left"] .tv-brand-label,
+    .tv-demo[data-toolbar="right"] .tv-brand-label,
+    .tv-demo[data-toolbar="left"] .tv-btn-text,
+    .tv-demo[data-toolbar="right"] .tv-btn-text {
+      display: none;
+    }
+
+    .tv-demo[data-toolbar="left"] .tv-group,
+    .tv-demo[data-toolbar="right"] .tv-group {
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .tv-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-right: auto;
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .tv-demo[data-toolbar="left"] .tv-brand,
+    .tv-demo[data-toolbar="right"] .tv-brand {
+      margin-right: 0;
+    }
+
+    .tv-brand svg {
+      width: 1.65rem;
+      height: 1.65rem;
+      display: block;
+    }
+
+    .tv-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .tv-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--tv-border);
+      border-radius: 8px;
+    }
+
+    .tv-demo[data-toolbar="left"] .tv-pill-group,
+    .tv-demo[data-toolbar="right"] .tv-pill-group {
+      flex-direction: column;
+      border: 0;
+    }
+
+    .tv-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--tv-ink);
+      padding: 0.32rem 0.62rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tv-btn:hover {
+      background: var(--tv-hover);
+    }
+
+    .tv-btn[aria-pressed="true"],
+    .tv-btn[aria-expanded="true"] {
+      background: var(--tv-accent);
+      color: var(--tv-accent-ink);
+    }
+
+    .tv-btn-outline {
+      border-color: var(--tv-border);
+    }
+
+    .tv-btn-accent {
+      background: var(--tv-accent);
+      color: var(--tv-accent-ink);
+      font-weight: 700;
+    }
+
+    .tv-btn-accent:hover {
+      filter: brightness(0.95);
+      background: var(--tv-accent);
+    }
+
+    .tv-swatch {
+      width: 1.35rem;
+      height: 1.35rem;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--tv-muted);
+      cursor: pointer;
+    }
+    .tv-swatch[data-theme="light"] { background: #ffffff; }
+    .tv-swatch[data-theme="sepia"] { background: #f2e8d5; }
+    .tv-swatch[data-theme="dark"] { background: #13243b; }
+    .tv-swatch[aria-pressed="true"] {
+      outline: 2px solid var(--tv-focus);
+      outline-offset: 2px;
+    }
+
+    .tv-body-wrap {
+      flex: 1 1 auto;
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 292px;
+      min-height: 0;
+    }
+
+    .tv-stage {
+      padding: clamp(1rem, 3vw, 2rem);
+      overflow-x: auto;
+    }
+
+    .tv-article-card {
+      max-width: var(--reader-width);
+      margin-inline: auto;
+      padding: clamp(1.35rem, 3.2vw, 2.35rem);
+      background: var(--tv-surface);
+      border: 1px solid var(--tv-border);
+      border-radius: 14px;
+      transition: max-width 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tv-article-card h3 {
+      margin: 0 0 0.45rem;
+      font-family: var(--zh-font);
+      font-size: calc(var(--zh-size) * 1.62);
+      letter-spacing: var(--zh-spacing);
+      line-height: 1.32;
+      font-weight: 700;
+    }
+
+    .tv-article-meta {
+      font-size: 0.84rem;
+      color: var(--tv-muted);
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+    }
+
+    .tv-article-card p {
+      margin: 0.9em 0;
+      line-height: max(var(--zh-height), var(--en-height));
+    }
+
+    .tv-article-card .zh {
+      font-family: var(--zh-font);
+      font-size: var(--zh-size);
+      letter-spacing: var(--zh-spacing);
+    }
+
+    .tv-article-card .en {
+      font-family: var(--en-font);
+      font-size: var(--en-size);
+      letter-spacing: var(--en-spacing);
+    }
+
+    .tv-article-card blockquote {
+      margin: 1.25em 0;
+      padding: 0.35em 1em;
+      border-inline-start: 3px solid var(--tv-focus);
+      color: var(--tv-muted);
+      line-height: max(var(--zh-height), var(--en-height));
+    }
+
+    .tv-figure {
+      margin: 1.25rem 0;
+      border: 1px solid var(--tv-border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--tv-canvas);
+    }
+
+    .tv-figure[hidden] { display: none; }
+
+    .tv-figure-graphic {
+      padding: 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .tv-spec-card {
+      background: var(--tv-surface);
+      border: 1px solid var(--tv-border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .tv-spec-card span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--tv-muted);
+    }
+
+    .tv-spec-card strong {
+      font-size: 1.05rem;
+      color: var(--tv-ink);
+    }
+
+    .tv-figure figcaption {
+      padding: 0.55rem 0.95rem;
+      font-size: 0.8rem;
+      color: var(--tv-muted);
+      border-top: 1px solid var(--tv-border);
+      background: var(--tv-surface);
+    }
+
+    /* Live Typography Control Panel inside Demo */
+    .tv-controls-panel {
+      background: var(--tv-surface);
+      border-left: 1px solid var(--tv-border);
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      font-size: 0.84rem;
+    }
+
+    .tv-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--tv-border);
+    }
+
+    .tv-panel-head strong {
+      font-size: 0.92rem;
+    }
+
+    .tv-lang-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--tv-canvas);
+      border: 1px solid var(--tv-border);
+    }
+
+    .tv-lang-tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--tv-muted);
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tv-lang-tabs button[aria-selected="true"] {
+      background: var(--tv-accent);
+      color: var(--tv-accent-ink);
+    }
+
+    .tv-field {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .tv-field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--tv-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tv-field-label output {
+      color: var(--tv-ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .tv-field select {
+      width: 100%;
+      padding: 0.42rem 0.55rem;
+      border-radius: 7px;
+      border: 1px solid var(--tv-border);
+      background: var(--tv-canvas);
+      color: var(--tv-ink);
+      font-size: 0.83rem;
+    }
+
+    .tv-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--tv-focus);
+      cursor: pointer;
+    }
+
+    .tv-panel-divider {
+      border: 0;
+      border-top: 1px solid var(--tv-border);
+      margin: 0.15rem 0;
+    }
+
+    .tv-toolbar-pos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .tv-toolbar-pos button {
+      border: 1px solid var(--tv-border);
+      background: var(--tv-canvas);
+      color: var(--tv-ink);
+      border-radius: 6px;
+      padding: 0.3rem 0.25rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tv-toolbar-pos button[aria-pressed="true"] {
+      background: var(--tv-accent);
+      color: var(--tv-accent-ink);
+      border-color: transparent;
+    }
+
+    .tv-export-wrap {
+      position: relative;
+    }
+
+    .tv-export-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 11.5rem;
+      background: var(--tv-surface);
+      border: 1px solid var(--tv-border);
+      border-radius: 10px;
+      padding: 0.35rem;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      gap: 2px;
+      z-index: 20;
+    }
+
+    .tv-export-menu[hidden] { display: none; }
+
+    .tv-export-menu button {
+      border: 0;
+      background: transparent;
+      color: var(--tv-ink);
+      text-align: left;
+      padding: 0.42rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tv-export-menu button:hover {
+      background: var(--tv-hover);
+    }
+
+    .tv-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 1rem;
+      transform: translateX(-50%);
+      background: var(--tv-ink);
+      color: var(--tv-surface);
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 15;
+    }
+
+    .tv-toast.visible { opacity: 1; }
+
+    /* ── Features Bento Grid ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .feature-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--focus) 55%, var(--border));
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-icon {
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 11px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      display: grid;
+      place-items: center;
+      margin-bottom: 0.2rem;
+    }
+
+    .feature-icon svg {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.35;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.72;
+    }
+
+    .feature-tags {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+    }
+
+    /* ── Options & Settings Highlight ── */
+    .split-panel {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .surface-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.8rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surface-card h3 {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+    }
+
+    .surface-card > p {
+      margin: 0 0 1.3rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .list-rows {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: 6.2rem minmax(0, 1fr);
+      gap: 0.85rem;
+      align-items: baseline;
+      padding: 0.72rem 0.9rem;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+    }
+
+    .list-row dt, .list-row strong {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .list-row dd, .list-row span {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* ── Export Formats Grid ── */
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .export-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .export-badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 0.16rem 0.55rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+    }
+
+    .export-card h3 {
+      margin: 0.2rem 0 0;
+      font-size: 1.02rem;
+    }
+
+    .export-card p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── Install Steps ── */
+    .install-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin: 0 auto 2rem;
+      gap: 4px;
+    }
+
+    .install-tabs-wrap {
+      text-align: center;
+    }
+
+    .install-tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.52rem 1.15rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .install-tabs button[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .steps-grid[hidden] { display: none; }
+
+    .step-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.6rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .step-num {
+      width: 2.15rem;
+      height: 2.15rem;
+      border-radius: 999px;
+      background: var(--brand-navy);
+      color: var(--brand-mint);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+
+    html[data-site-theme="dark"] .step-num {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .step-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.72;
+    }
+
+    .copy-box {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.65rem 0.5rem 0.85rem;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+
+    .copy-box code {
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      flex: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 0.24rem 0.58rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--hover);
+    }
+
+    .shortcuts-bar {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* ── Privacy & Permissions ── */
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .perm-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+
+    .perm-code {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 7px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      margin-bottom: 0.65rem;
+    }
+
+    .perm-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .privacy-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--focus);
+      border-radius: 12px;
+      padding: 1.15rem 1.35rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .privacy-note strong {
+      color: var(--ink);
+    }
+
+    /* ── FAQ ── */
+    .faq-list {
+      max-width: 820px;
+      margin-inline: auto;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .faq-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      list-style: none;
+      padding: 1.05rem 1.35rem;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+
+    .faq-item summary::after {
+      content: '+';
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--focus);
+      flex: none;
+      line-height: 1;
+    }
+
+    .faq-item[open] summary::after {
+      content: '−';
+    }
+
+    .faq-item p {
+      margin: 0;
+      padding: 0 1.35rem 1.15rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+
+    /* ── Bottom CTA ── */
+    .cta-banner {
+      background: var(--brand-navy);
+      color: var(--brand-white);
+      border-radius: var(--radius-lg);
+      padding: clamp(2.2rem, 5vw, 3.4rem) clamp(1.5rem, 4vw, 3rem);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(118, 226, 193, 0.25);
+    }
+
+    .cta-banner::after {
+      content: '';
+      position: absolute;
+      inset: auto -20% -60% -20%;
+      height: 220px;
+      background: radial-gradient(50% 100% at 50% 100%, rgba(118, 226, 193, 0.22), transparent 72%);
+      pointer-events: none;
+    }
+
+    .cta-banner h2 {
+      position: relative;
+      margin: 0 0 0.7rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+      color: #ffffff;
+    }
+
+    .cta-banner p {
+      position: relative;
+      margin: 0 auto 1.65rem;
+      max-width: 540px;
+      color: #cbd7e6;
+    }
+
+    .cta-banner .hero-cta {
+      position: relative;
+      margin-bottom: 0;
+    }
+
+    .cta-banner .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .cta-banner .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--brand-mint);
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2.2rem 0;
+      margin-top: 2rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .features-grid, .steps-grid, .perm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-panel {
+        grid-template-columns: 1fr;
+      }
+      .tv-body-wrap {
+        grid-template-columns: 1fr;
+      }
+      .tv-controls-panel {
+        border-left: 0;
+        border-top: 1px solid var(--tv-border);
+      }
+      .fake-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: calc(100% - 1.5rem);
+      }
+      .trust-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .features-grid, .steps-grid, .perm-grid {
+        grid-template-columns: 1fr;
+      }
+      .list-row {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+      .tv-figure-graphic {
+        grid-template-columns: 1fr;
+      }
+      .nav-actions .btn-download-nav {
+        padding: 0.5rem 0.85rem;
+        font-size: 0.84rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#" aria-label="字讀 TextView 首頁">
+        <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
+          <rect x="4" y="4" width="120" height="120" rx="28" fill="#13243B"/>
+          <path d="M30 29h68v12H70v29H58V41H30z" fill="#F8FAFC"/>
+          <rect x="30" y="80" width="68" height="10" rx="5" fill="#76E2C1"/>
+          <rect x="30" y="99" width="43" height="10" rx="5" fill="#76E2C1"/>
+        </svg>
+        <span class="brand-text">字讀 <span class="brand-en">TextView</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="主要導覽">
+        <a href="#demo">線上體驗</a>
+        <a href="#features">核心功能</a>
+        <a href="#exports">匯出格式</a>
+        <a href="#install">安裝教學</a>
+        <a href="#privacy">隱私權限</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="site-theme-picker" role="group" aria-label="頁面配色主題">
+          <button type="button" class="swatch-btn" data-theme="light" aria-label="淺色主題" title="淺色主題" aria-pressed="true"></button>
+          <button type="button" class="swatch-btn" data-theme="sepia" aria-label="米黃護眼主題" title="米黃護眼主題" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn" data-theme="dark" aria-label="深色主題" title="深色主題" aria-pressed="false"></button>
+        </div>
+        <a class="btn btn-primary btn-download-nav" href="./releases/textview-v0.1.0.zip" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下載 v0.1.0
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Chrome Manifest V3 · v0.1.0 · 零執行期相依
+        </div>
+        <h1>把雜亂的網頁，<br>還給<span class="highlight">專注閱讀</span>。</h1>
+        <p class="hero-lead">
+          <strong>字讀 TextView</strong> 是專為繁體中文與英文混排設計的 Chrome 閱讀模式擴充功能。一鍵濾除導覽列、廣告與干擾元素，中英字型、字級、字距與行高獨立微調，讓每篇文章都像精心排印的書頁。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="./releases/textview-v0.1.0.zip" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            下載擴充功能（v0.1.0 .zip）
+          </a>
+          <a class="btn btn-secondary btn-lg" href="#demo">
+            立即線上試調排版
+          </a>
+          <a class="btn btn-secondary btn-lg" href="#install">
+            安裝步驟
+          </a>
+        </div>
+        <p class="hero-meta">
+          約 267 KB · 支援 Chrome 116+、Microsoft Edge、Brave 等 Chromium 瀏覽器
+        </p>
+
+        <div class="trust-strip" aria-label="核心指標">
+          <div class="trust-item">
+            <span class="trust-num">0</span>
+            <span class="trust-label">第三方執行期相依</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num">中 / 英</span>
+            <span class="trust-label">獨立字型與排版控制</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num">7 種</span>
+            <span class="trust-label">文章匯出與截圖格式</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num">100%</span>
+            <span class="trust-label">本機儲存、不傳送個資</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Demo -->
+    <section id="demo" class="demo-section" aria-labelledby="demo-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Interactive Preview</span>
+          <h2 id="demo-heading">先別急著安裝，直接在這裡體驗字讀</h2>
+          <p>切換「原網頁」與「字讀閱讀模式」，並試著在右側面板分別微調繁體中文與英文的字型、字級、字距、主題與工具列位置。</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="browser-chrome">
+            <div class="chrome-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="chrome-address" aria-label="示範網址">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              example.tw/articles/bilingual-typography-guide
+            </div>
+            <div class="mode-switch" role="group" aria-label="切換原網頁與閱讀模式">
+              <button type="button" id="btn-mode-clutter" aria-pressed="false">雜亂原網頁</button>
+              <button type="button" id="btn-mode-reader" aria-pressed="true">✦ 字讀閱讀模式</button>
+            </div>
+          </div>
+
+          <!-- Before: Cluttered Web Page -->
+          <div id="cluttered-view" class="cluttered-view" hidden>
+            <div class="fake-top-ad">
+              <span><strong>[贊助廣告]</strong> 限時 24 小時！訂閱會員享全年 3 折優惠，立即領取專屬折價券！</span>
+              <span class="fake-chip">關閉 ×</span>
+            </div>
+            <div class="fake-nav" aria-hidden="true">
+              <strong>DAILY NEWS</strong>
+              <span>首頁</span><span>科技</span><span>設計</span><span>專欄</span><span>影音</span><span>會員專區</span><span>訂閱電子報</span>
+            </div>
+            <div class="fake-grid">
+              <div class="fake-main">
+                <h3>為什麼中英混排的長文，總是特別容易讀累？</h3>
+                <div class="fake-share-bar" aria-hidden="true">
+                  <span class="fake-chip">讚 1.2K</span>
+                  <span class="fake-chip">分享到 FB</span>
+                  <span class="fake-chip">轉貼到 X</span>
+                  <span class="fake-chip">LINE 轉傳</span>
+                  <span class="fake-chip">複製連結</span>
+                </div>
+                <p>在日常閱讀技術文件或深度報導時，我們經常同時面對繁體中文與英文術語。當網頁未針對兩種文字分別設定視覺比例，中文方塊字與拉丁字母的 x-height 差異會讓段落顯得忽大忽小、節奏斷裂。</p>
+                <div class="fake-inline-ad">🔥 推薦閱讀：2026 年必看 10 大生產力工具（點此開啟新分頁）</div>
+                <p>Good typography is invisible until it breaks. When CJK ideographs and Latin scripts share the exact same font size and tight line-height, readers unconsciously spend extra effort tracking each line across wide desktop screens.</p>
+                <p>加上網站上不斷跳動的側邊欄、蓋板廣告與浮動社群按鈕，往往讀不到三段就讓人分心想關掉分頁。</p>
+                <div class="fake-cta-bar">
+                  <button type="button" class="btn btn-primary" id="btn-try-reader-from-clutter">
+                    一鍵開啟「字讀」清除干擾 →
+                  </button>
+                </div>
+              </div>
+              <aside class="fake-sidebar" aria-hidden="true">
+                <div class="fake-widget">
+                  <strong>🔥 本週熱門排行</strong>
+                  <ul>
+                    <li>這 5 個習慣讓你的早晨效率翻倍</li>
+                    <li>最新旗艦手機實測：續航力大比拚</li>
+                    <li>週末去哪裡？北台灣秘境咖啡廳精選</li>
+                  </ul>
+                </div>
+                <div class="fake-widget">
+                  <strong>📬 訂閱每日精選</strong>
+                  <div>輸入 Email 立即獲得每週精選文章與合作廠商優惠資訊...</div>
+                </div>
+              </aside>
+            </div>
+            <div class="fake-cookie" aria-hidden="true">
+              <span>本網站使用 Cookie 與第三方追蹤技術以提供個人化廣告體驗。</span>
+              <span class="fake-chip">全部接受</span>
+            </div>
+          </div>
+
+          <!-- After: Authentic TextView Reader -->
+          <div id="tv-demo" class="tv-demo" data-theme="light" data-toolbar="top">
+            <div class="tv-toolbar-wrap">
+              <div class="tv-toolbar">
+                <div class="tv-brand">
+                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                    <rect x="4" y="4" width="120" height="120" rx="28" fill="#13243B"/>
+                    <path d="M30 29h68v12H70v29H58V41H30z" fill="#F8FAFC"/>
+                    <rect x="30" y="80" width="68" height="10" rx="5" fill="#76E2C1"/>
+                    <rect x="30" y="99" width="43" height="10" rx="5" fill="#76E2C1"/>
+                  </svg>
+                  <span class="tv-brand-label">字讀</span>
+                </div>
+
+                <div class="tv-group" role="group" aria-label="閱讀主題">
+                  <button type="button" class="tv-swatch" data-demo-theme="light" data-theme="light" title="淺色" aria-label="淺色主題" aria-pressed="true"></button>
+                  <button type="button" class="tv-swatch" data-demo-theme="sepia" data-theme="sepia" title="米黃護眼" aria-label="米黃護眼主題" aria-pressed="false"></button>
+                  <button type="button" class="tv-swatch" data-demo-theme="dark" data-theme="dark" title="深色" aria-label="深色主題" aria-pressed="false"></button>
+                </div>
+
+                <div class="tv-pill-group" role="group" aria-label="閱讀欄寬">
+                  <button type="button" class="tv-btn" data-demo-width="standard" aria-pressed="true" title="標準欄寬 (75ch)">標準</button>
+                  <button type="button" class="tv-btn" data-demo-width="wide" aria-pressed="false" title="寬版欄寬 (115ch)">寬版</button>
+                  <button type="button" class="tv-btn" data-demo-width="full" aria-pressed="false" title="滿寬">滿寬</button>
+                </div>
+
+                <div class="tv-group">
+                  <button type="button" class="tv-btn tv-btn-outline" id="demo-toggle-images" aria-pressed="true" title="顯示或隱藏圖片">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span class="tv-btn-text">圖片</span>
+                  </button>
+                </div>
+
+                <div class="tv-group tv-export-wrap">
+                  <button type="button" class="tv-btn tv-btn-accent" id="demo-export-btn" aria-expanded="false" aria-haspopup="menu">
+                    <span class="tv-btn-text">匯出 ▾</span>
+                  </button>
+                  <div class="tv-export-menu" id="demo-export-menu" role="menu" hidden>
+                    <button type="button" role="menuitem" data-export-action="已複製純文字到剪貼簿（示範）">複製純文字</button>
+                    <button type="button" role="menuitem" data-export-action="將下載純文字 .txt 檔">下載 TXT</button>
+                    <button type="button" role="menuitem" data-export-action="將下載結構化 .json 檔">下載 JSON</button>
+                    <button type="button" role="menuitem" data-export-action="將下載含目前樣式的獨立 .html 檔">下載 HTML</button>
+                    <button type="button" role="menuitem" data-export-action="將下載完整 .md（含中繼資料與原文連結）">下載 Markdown</button>
+                    <button type="button" role="menuitem" data-export-action="將擷取目前閱讀畫面為 .png">截圖 PNG</button>
+                    <button type="button" role="menuitem" data-export-action="將開啟列印／另存 PDF 對話框">列印／另存 PDF</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tv-body-wrap">
+              <div class="tv-stage">
+                <article class="tv-article-card" aria-label="字讀閱讀模式示範文章">
+                  <h3>為什麼中英混排的長文，總是特別容易讀累？</h3>
+                  <div class="tv-article-meta">
+                    <span>編輯室專欄 · 示範文章</span>
+                    <span>2026-11-29</span>
+                    <span>閱讀時間約 2 分鐘</span>
+                  </div>
+
+                  <p>
+                    <span class="zh">在日常閱讀技術文件或深度報導時，我們經常同時面對繁體中文與</span>
+                    <span class="en">English terminology</span>
+                    <span class="zh">。當網頁沒有針對兩種文字分別設定視覺比例，方塊字與拉丁字母的</span>
+                    <span class="en">x-height</span>
+                    <span class="zh">差異，會讓段落顯得忽大忽小、閱讀節奏不自覺地斷裂。</span>
+                  </p>
+
+                  <figure class="tv-figure" id="demo-figure">
+                    <div class="tv-figure-graphic">
+                      <div class="tv-spec-card">
+                        <span>繁體中文設定</span>
+                        <strong id="spec-zh-summary">Noto Sans TC · 18px / 1.85</strong>
+                      </div>
+                      <div class="tv-spec-card">
+                        <span>English 設定</span>
+                        <strong id="spec-en-summary">Lora · 17px / 1.65</strong>
+                      </div>
+                    </div>
+                    <figcaption>圖片可一鍵隱藏或顯示；在「字讀」中，中文字段與英文字段各自套用獨立的字型、字級與字距規則。</figcaption>
+                  </figure>
+
+                  <blockquote>
+                    <span class="en">Good typography is invisible until it breaks.</span>
+                    <span class="zh"> 好的排版讓人專注在思想本身，而不是費力地在雜訊裡尋找下一行。</span>
+                  </blockquote>
+
+                  <p>
+                    <span class="en">With TextView, CJK ideographs and Latin scripts each get their own font family, size, letter-spacing, and line-height inside an isolated Shadow DOM—never conflicting with the host website's CSS.</span>
+                  </p>
+                </article>
+              </div>
+
+              <!-- Live Typography Controls -->
+              <aside class="tv-controls-panel" aria-label="即時排版控制面板">
+                <div class="tv-panel-head">
+                  <strong>排版設定（即時生效）</strong>
+                  <button type="button" class="tv-btn tv-btn-outline" id="demo-reset-btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;">重設</button>
+                </div>
+
+                <div class="tv-lang-tabs" role="tablist" aria-label="選擇調整語言">
+                  <button type="button" role="tab" id="tab-zh" aria-selected="true" data-lang-tab="zh">繁體中文</button>
+                  <button type="button" role="tab" id="tab-en" aria-selected="false" data-lang-tab="en">English</button>
+                </div>
+
+                <div class="tv-field">
+                  <label class="tv-field-label" for="ctrl-font">字型</label>
+                  <select id="ctrl-font"></select>
+                </div>
+
+                <div class="tv-field">
+                  <label class="tv-field-label" for="ctrl-size">
+                    <span>字級</span>
+                    <output id="out-size">18 px</output>
+                  </label>
+                  <input id="ctrl-size" type="range" min="13" max="28" step="1" value="18">
+                </div>
+
+                <div class="tv-field">
+                  <label class="tv-field-label" for="ctrl-spacing">
+                    <span>字距</span>
+                    <output id="out-spacing">0.02 em</output>
+                  </label>
+                  <input id="ctrl-spacing" type="range" min="-0.03" max="0.16" step="0.01" value="0.02">
+                </div>
+
+                <div class="tv-field">
+                  <label class="tv-field-label" for="ctrl-line">
+                    <span>行高</span>
+                    <output id="out-line">1.85</output>
+                  </label>
+                  <input id="ctrl-line" type="range" min="1.35" max="2.5" step="0.05" value="1.85">
+                </div>
+
+                <hr class="tv-panel-divider">
+
+                <div class="tv-field">
+                  <span class="tv-field-label">工具列停靠位置</span>
+                  <div class="tv-toolbar-pos" role="group" aria-label="工具列位置">
+                    <button type="button" data-demo-pos="top" aria-pressed="true">上方</button>
+                    <button type="button" data-demo-pos="bottom" aria-pressed="false">下方</button>
+                    <button type="button" data-demo-pos="left" aria-pressed="false">左側</button>
+                    <button type="button" data-demo-pos="right" aria-pressed="false">右側</button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <div class="tv-toast" id="demo-toast" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Core Features</span>
+          <h2 id="features-heading">為長時間閱讀打磨的每一個細節</h2>
+          <p>從正文辨識、中英獨立排版到無干擾隔離架構，每個功能都以「安靜、可靠、好讀」為前提設計。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            </div>
+            <h3>智慧正文擷取</h3>
+            <p>綜合語意標籤、段落分布與連結密度自動評分挑出主要內容，濾除導覽列、廣告、分享按鈕與留言區，並保留標題、清單、引文、程式碼、表格與圖片。</p>
+            <div class="feature-tags">
+              <span class="tag">白名單標籤重建</span>
+              <span class="tag">支援 .md 原始檔</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            </div>
+            <h3>中英分開排版</h3>
+            <p>繁體中文與英文可各自設定字型、字級（12–48px）、字距與行高。內建微軟正黑體、蘋方、新細明體、標楷體、Georgia 等本機字型，並整合 Noto Sans/Serif TC、Lora、Roboto 等 Google Fonts。</p>
+            <div class="feature-tags">
+              <span class="tag">獨立字型</span>
+              <span class="tag">字級 / 字距 / 行高</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+            <h3>三種護眼主題與彈性版面</h3>
+            <p>提供淺色、米黃護眼、深色三種精調對比配色，搭配標準（75ch）、寬版（115ch）、滿寬三種欄寬。工具列支援全螢幕、圖片開關與上／下／左／右四向停靠。</p>
+            <div class="feature-tags">
+              <span class="tag">淺色 / 米黃 / 深色</span>
+              <span class="tag">四向工具列</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>頁面記憶與具名閱讀預設</h3>
+            <p>每個網址可單獨記住專屬設定，或一鍵切換為「所有頁面共用」。喜歡的排版可存成具名預設（例如「夜間長文」、「技術文件」），並指定為新頁面的預設風格。</p>
+            <div class="feature-tags">
+              <span class="tag">單頁 / 全域範圍</span>
+              <span class="tag">JSON 備份還原</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Closed Shadow DOM 隔離</h3>
+            <p>整個閱讀介面完整封裝在 closed Shadow DOM 中，不會破壞原網站結構，原網頁樣式也不會汙染閱讀器；再點一次圖示即瞬間關閉並回到原頁。</p>
+            <div class="feature-tags">
+              <span class="tag">不汙染原頁 CSS</span>
+              <span class="tag">過濾 iframe / 嵌入</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+            </div>
+            <h3>無障礙與零執行期相依</h3>
+            <p>支援鍵盤操作、ARIA 標記與狀態朗讀，閱讀介面本身為純 JavaScript 打包、零第三方執行期函式庫，開啟輕快不拖慢瀏覽器。</p>
+            <div class="feature-tags">
+              <span class="tag">ARIA 無障礙</span>
+              <span class="tag">純 JS 核心</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings & Options Page Overview -->
+    <section aria-labelledby="options-heading">
+      <div class="container">
+        <div class="split-panel">
+          <div class="surface-card">
+            <span class="section-kicker">Dedicated Options Console</span>
+            <h3 id="options-heading">內建完整設定頁，所有預設一目了然</h3>
+            <p>在擴充功能圖示按右鍵選「選項」，或從閱讀面板點擊「到設定頁管理…」，即可即時管理閱讀習慣；所有改動會與開啟中的閱讀視窗雙向同步。</p>
+            <dl class="list-rows">
+              <div class="list-row">
+                <dt>總覽</dt>
+                <dd>查看已建立的預設數、單獨設定的頁面數、常用網域與目前模式狀態。</dd>
+              </div>
+              <div class="list-row">
+                <dt>閱讀預設</dt>
+                <dd>搜尋、排序、新增與編輯具名預設（內建即時中英排版預覽），支援複製與設為新頁面預設。</dd>
+              </div>
+              <div class="list-row">
+                <dt>頁面設定</dt>
+                <dd>依網域篩選已儲存的個別頁面，批次套用預設、刪除或反存成新預設。</dd>
+              </div>
+              <div class="list-row">
+                <dt>資料備份</dt>
+                <dd>一鍵匯出 JSON 備份檔，跨裝置匯入時可選擇「合併」或「取代」。</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="surface-card">
+            <span class="section-kicker">Typography Palette</span>
+            <h3>內建字型與排版範圍</h3>
+            <p>不必安裝額外外掛即可在常用系統字型與 Google Fonts 之間自由搭配，打造最適合雙眼的閱讀比例。</p>
+            <dl class="list-rows">
+              <div class="list-row">
+                <dt>中文系統字型</dt>
+                <dd>微軟正黑體、蘋方繁體、新細明體、標楷體</dd>
+              </div>
+              <div class="list-row">
+                <dt>中文雲端字型</dt>
+                <dd>Noto Sans TC（思源黑體）、Noto Serif TC（思源宋體）</dd>
+              </div>
+              <div class="list-row">
+                <dt>英文系統字型</dt>
+                <dd>Arial、Segoe UI、Georgia、Verdana</dd>
+              </div>
+              <div class="list-row">
+                <dt>英文雲端字型</dt>
+                <dd>Roboto、Open Sans、Lora</dd>
+              </div>
+              <div class="list-row">
+                <dt>微調區間</dt>
+                <dd>字級 12–48px · 字距 −0.05–0.30em · 行高 1.2–3.0</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Export Formats -->
+    <section id="exports" aria-labelledby="exports-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Export & Archive</span>
+          <h2 id="exports-heading">7 種匯出格式，讀完立即整理收藏</h2>
+          <p>無論是要貼進筆記軟體、保存離線網頁、做資料整理，或單純存成 PDF 與截圖分享，都能在工具列一鍵完成。</p>
+        </div>
+
+        <div class="export-grid">
+          <div class="export-card">
+            <span class="export-badge">CLIPBOARD</span>
+            <h3>複製純文字</h3>
+            <p>一鍵將乾淨的正文純文字複製到剪貼簿，直接貼入文件或對話。</p>
+          </div>
+          <div class="export-card">
+            <span class="export-badge">.TXT</span>
+            <h3>下載 TXT</h3>
+            <p>輸出輕量無格式的純文字檔，方便長期保存或全文檢索。</p>
+          </div>
+          <div class="export-card">
+            <span class="export-badge">.MD</span>
+            <h3>下載 Markdown</h3>
+            <p>保留標題、摘要、作者、表格、圖片、縮寫與原文連結；開啟 <code>.md</code> 原始檔時更保留原始內容。</p>
+          </div>
+          <div class="export-card">
+            <span class="export-badge">.HTML</span>
+            <h3>下載獨立 HTML</h3>
+            <p>打包成單一獨立 HTML 檔，完整保留你目前挑選的字型、主題與排版樣式。</p>
+          </div>
+          <div class="export-card">
+            <span class="export-badge">.JSON</span>
+            <h3>下載 JSON</h3>
+            <p>結構化輸出 <code>title</code>、<code>sourceUrl</code>、<code>text</code> 與可取得的 <code>authors</code>、<code>publishedAt</code>。</p>
+          </div>
+          <div class="export-card">
+            <span class="export-badge">.PNG</span>
+            <h3>畫面截圖</h3>
+            <p>將目前閱讀模式的可見畫面快速擷取並下載為高清晰 PNG 圖檔。</p>
+          </div>
+          <div class="export-card">
+            <span class="export-badge">PRINT / PDF</span>
+            <h3>列印／另存 PDF</h3>
+            <p>直接呼叫瀏覽器列印介面，套用乾淨的閱讀排版輸出紙本或 PDF。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation -->
+    <section id="install" aria-labelledby="install-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Get Started</span>
+          <h2 id="install-heading">3 步驟快速安裝</h2>
+          <p>字讀目前尚未上架 Chrome 線上應用程式商店，你可以直接下載封裝好的壓縮檔安裝，或從原始碼自行打包。</p>
+        </div>
+
+        <div class="install-tabs-wrap">
+          <div class="install-tabs" role="tablist" aria-label="安裝方式">
+            <button type="button" role="tab" id="tab-install-zip" aria-selected="true" data-install-tab="zip">直接下載安裝（推薦）</button>
+            <button type="button" role="tab" id="tab-install-src" aria-selected="false" data-install-tab="src">從原始碼自行打包</button>
+          </div>
+        </div>
+
+        <!-- Track A: Direct ZIP -->
+        <div class="steps-grid" id="panel-install-zip" role="tabpanel" aria-labelledby="tab-install-zip">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>下載並解壓縮</h3>
+            <p>下載最新版本的 <code>textview-v0.1.0.zip</code>，解壓縮到電腦中不會隨意移動的資料夾（例如文件夾內的 <code>TextView</code>）。</p>
+            <div style="margin-top:auto;">
+              <a class="btn btn-primary" href="./releases/textview-v0.1.0.zip" download style="width:100%;">
+                下載 textview-v0.1.0.zip
+              </a>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>開啟擴充功能管理頁</h3>
+            <p>在 Chrome、Edge 或 Brave 網址列輸入下方網址前往擴充功能管理頁面，並打開右上角的<strong>「開發人員模式」</strong>開關。</p>
+            <div class="copy-box">
+              <code>chrome://extensions</code>
+              <button type="button" class="copy-btn" data-copy="chrome://extensions">複製</button>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>載入未封裝項目</h3>
+            <p>點選左上角<strong>「載入未封裝項目」</strong>，選取剛剛解壓縮的資料夾。完成後建議把「字讀」圖示釘選到瀏覽器工具列，打開文章點一下就能開始閱讀。</p>
+            <div class="copy-box" style="justify-content:center;color:var(--muted);font-family:var(--font-sans);">
+              支援 Chrome 116+ · Edge · Brave
+            </div>
+          </div>
+        </div>
+
+        <!-- Track B: Build from Source -->
+        <div class="steps-grid" id="panel-install-src" role="tabpanel" aria-labelledby="tab-install-src" hidden>
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>安裝相依並打包</h3>
+            <p>需要 Node.js 20 以上環境。取得專案原始碼後，在專案根目錄執行打包指令，產出會放在 <code>dist/</code>。</p>
+            <div class="copy-box">
+              <code>npm install && npm run build</code>
+              <button type="button" class="copy-btn" data-copy="npm install && npm run build">複製</button>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>開啟開發人員模式</h3>
+            <p>開啟瀏覽器的擴充功能管理頁，並啟用右上角的<strong>「開發人員模式」</strong>。</p>
+            <div class="copy-box">
+              <code>chrome://extensions</code>
+              <button type="button" class="copy-btn" data-copy="chrome://extensions">複製</button>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>選擇 dist/ 資料夾</h3>
+            <p>點選<strong>「載入未封裝項目」</strong>並選擇專案內的 <code>dist/</code> 資料夾。開發時可使用 <code>npm run dev</code> 自動監看重編，或用 <code>npm test</code> 執行回歸測試。</p>
+            <div class="copy-box">
+              <code>npm test</code>
+              <button type="button" class="copy-btn" data-copy="npm test">複製</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="shortcuts-bar" aria-label="鍵盤快捷鍵">
+          <div class="shortcut-item">
+            <strong style="color:var(--ink);">快捷鍵：</strong>
+            <span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> 將本頁設定另存為預設</span>
+          </div>
+          <div class="shortcut-item">
+            <span><kbd>←</kbd> <kbd>→</kbd> / <kbd>Home</kbd> <kbd>End</kbd> 在設定面板分頁間切換</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Permissions -->
+    <section id="privacy" aria-labelledby="privacy-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Privacy First</span>
+          <h2 id="privacy-heading">最小權限原則，閱讀紀錄只留在你的裝置</h2>
+          <p>字讀不追蹤你的瀏覽歷史、不嵌入分析腳本，只在你主動點擊圖示時於當前分頁運作。</p>
+        </div>
+
+        <div class="perm-grid">
+          <div class="perm-card">
+            <span class="perm-code">activeTab</span>
+            <p>僅在你點擊工具列上的字讀圖示時，暫時存取你正在閱讀的目前分頁，平常不會在背景讀取任何網站。</p>
+          </div>
+          <div class="perm-card">
+            <span class="perm-code">scripting</span>
+            <p>在你啟動閱讀模式時，將純 JavaScript 的閱讀器腳本注入目前分頁，建立獨立的閱讀介面。</p>
+          </div>
+          <div class="perm-card">
+            <span class="perm-code">storage</span>
+            <p>將你的排版設定、各頁面偏好與自訂預設儲存在本機 <code>chrome.storage.local</code>，絕不上傳伺服器。</p>
+          </div>
+        </div>
+
+        <div class="privacy-note">
+          <strong>網路連線與安全說明：</strong>僅當你主動選用 Google Fonts（如 Noto Sans TC、Noto Serif TC、Lora 等）時，才會向 <code>fonts.googleapis.com</code> 下載字型檔且不附帶 referrer。除此之外，字讀不傳送任何外部請求；為保障閱讀安全，也會自動移除文章中的 iframe、影片、音訊與嵌入式社群貼文。
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">FAQ & Notes</span>
+          <h2 id="faq-heading">常見問題與使用須知</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>除了 Google Chrome，其他瀏覽器也能使用嗎？</summary>
+            <p>可以。凡是 Chromium 核心的瀏覽器（如 Microsoft Edge、Brave、Vivaldi、Arc，版本相當於 Chrome 116 以上）都能以相同方式載入未封裝項目安裝使用。</p>
+          </details>
+          <details class="faq-item">
+            <summary>為什麼在部分頁面點擊圖示沒有開啟閱讀模式？</summary>
+            <p>瀏覽器基於安全考量，禁止擴充功能在 <code>chrome://</code> 設定頁、擴充功能管理頁或 Chrome 線上應用程式商店運作。此外，若該頁面偵測不到足夠的文章正文，字讀會顯示提示訊息並在圖示上出現 <code>!</code> 徽章。</p>
+          </details>
+          <details class="faq-item">
+            <summary>需要登入或動態載入內容的網站可以使用嗎？</summary>
+            <p>可以，請先等目標網頁的文章內容完全載入完成後，再點擊工具列上的「字讀」圖示即可擷取目前頁面的文字內容。</p>
+          </details>
+          <details class="faq-item">
+            <summary>更換電腦時，怎麼轉移我的自訂閱讀預設？</summary>
+            <p>在字讀圖示上按右鍵進入「選項」→「資料」分頁，即可匯出完整的 JSON 備份檔；在另一台電腦匯入時，還能自由選擇要「合併」或「取代」現有設定。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section aria-label="立即下載">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>把每一篇網頁文章，都變成值得細讀的版面</h2>
+          <p>下載字讀 TextView v0.1.0，30 秒完成安裝，即刻享受乾淨無干擾的中英混排閱讀體驗。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="./releases/textview-v0.1.0.zip" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              立即下載 v0.1.0（.zip）
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#demo">回到線上體驗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <svg class="brand-icon" style="width:1.75rem;height:1.75rem;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
+          <rect x="4" y="4" width="120" height="120" rx="28" fill="#13243B"/>
+          <path d="M30 29h68v12H70v29H58V41H30z" fill="#F8FAFC"/>
+          <rect x="30" y="80" width="68" height="10" rx="5" fill="#76E2C1"/>
+          <rect x="30" y="99" width="43" height="10" rx="5" fill="#76E2C1"/>
+        </svg>
+        <span>字讀 TextView · v0.1.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="#demo">線上體驗</a>
+        <a href="#features">核心功能</a>
+        <a href="#exports">匯出格式</a>
+        <a href="#install">安裝教學</a>
+        <a href="#privacy">隱私權限</a>
+        <a href="./releases/textview-v0.1.0.zip" download>下載擴充功能</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // ── Page Theme Switcher ──
+      const root = document.documentElement;
+      const siteSwatches = document.querySelectorAll('.site-theme-picker .swatch-btn');
+      function applySiteTheme(theme) {
+        root.dataset.siteTheme = theme;
+        siteSwatches.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.theme === theme)));
+      }
+      siteSwatches.forEach(btn => {
+        btn.addEventListener('click', () => applySiteTheme(btn.dataset.theme));
+      });
+
+      // ── Interactive Demo State ──
+      const fontCatalog = {
+        zh: [
+          { label: 'Noto Sans TC（思源黑體）', value: "'Noto Sans TC', 'Microsoft JhengHei', sans-serif", short: 'Noto Sans TC' },
+          { label: 'Noto Serif TC（思源宋體）', value: "'Noto Serif TC', 'PMingLiU', serif", short: 'Noto Serif TC' },
+          { label: '微軟正黑體（本機）', value: "'Microsoft JhengHei', 'PingFang TC', sans-serif", short: '微軟正黑體' },
+          { label: '蘋方繁體（本機）', value: "'PingFang TC', 'Microsoft JhengHei', sans-serif", short: '蘋方繁體' },
+          { label: '新細明體（本機）', value: "'PMingLiU', 'Songti TC', serif", short: '新細明體' },
+          { label: '標楷體（本機）', value: "'DFKai-SB', 'Kaiti TC', serif", short: '標楷體' }
+        ],
+        en: [
+          { label: 'Lora（襯線體）', value: "'Lora', Georgia, serif", short: 'Lora' },
+          { label: 'Georgia（本機）', value: "Georgia, serif", short: 'Georgia' },
+          { label: 'Arial（本機）', value: "Arial, sans-serif", short: 'Arial' },
+          { label: 'Segoe UI（本機）', value: "'Segoe UI', system-ui, sans-serif", short: 'Segoe UI' },
+          { label: 'Verdana（本機）', value: "Verdana, sans-serif", short: 'Verdana' },
+          { label: 'Roboto（Google Fonts）', value: "'Roboto', sans-serif", short: 'Roboto', google: 'Roboto' },
+          { label: 'Open Sans（Google Fonts）', value: "'Open Sans', sans-serif", short: 'Open Sans', google: 'Open Sans' }
+        ]
+      };
+
+      const defaultDemoState = () => ({
+        theme: 'light',
+        width: 'standard',
+        toolbar: 'top',
+        showImages: true,
+        activeLang: 'zh',
+        zh: { font: fontCatalog.zh[0].value, size: 18, spacing: 0.02, line: 1.85 },
+        en: { font: fontCatalog.en[0].value, size: 17, spacing: 0, line: 1.65 }
+      });
+
+      let state = defaultDemoState();
+      const loadedGoogleFonts = new Set();
+
+      const tvDemo = document.getElementById('tv-demo');
+      const clutteredView = document.getElementById('cluttered-view');
+      const btnModeClutter = document.getElementById('btn-mode-clutter');
+      const btnModeReader = document.getElementById('btn-mode-reader');
+      const btnTryReader = document.getElementById('btn-try-reader-from-clutter');
+
+      const ctrlFont = document.getElementById('ctrl-font');
+      const ctrlSize = document.getElementById('ctrl-size');
+      const ctrlSpacing = document.getElementById('ctrl-spacing');
+      const ctrlLine = document.getElementById('ctrl-line');
+      const outSize = document.getElementById('out-size');
+      const outSpacing = document.getElementById('out-spacing');
+      const outLine = document.getElementById('out-line');
+
+      const demoFigure = document.getElementById('demo-figure');
+      const toggleImagesBtn = document.getElementById('demo-toggle-images');
+      const specZh = document.getElementById('spec-zh-summary');
+      const specEn = document.getElementById('spec-en-summary');
+      const exportBtn = document.getElementById('demo-export-btn');
+      const exportMenu = document.getElementById('demo-export-menu');
+      const toast = document.getElementById('demo-toast');
+
+      const widthMap = { standard: '68ch', wide: '100ch', full: '100%' };
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2400);
+      }
+
+      function ensureGoogleFont(lang, fontValue) {
+        const match = fontCatalog[lang].find(f => f.value === fontValue);
+        if (!match || !match.google || loadedGoogleFonts.has(match.google)) return;
+        loadedGoogleFonts.add(match.google);
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.referrerPolicy = 'no-referrer';
+        link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(match.google) + ':wght@400;700&display=swap';
+        document.head.appendChild(link);
+      }
+
+      function shortFontName(lang, fontValue) {
+        const item = fontCatalog[lang].find(f => f.value === fontValue);
+        return item ? item.short : fontValue;
+      }
+
+      function populateFontOptions(lang) {
+        ctrlFont.innerHTML = '';
+        for (const item of fontCatalog[lang]) {
+          const opt = document.createElement('option');
+          opt.value = item.value;
+          opt.textContent = item.label;
+          ctrlFont.appendChild(opt);
+        }
+        ctrlFont.value = state[lang].font;
+      }
+
+      function syncControlsFromState() {
+        const lang = state.activeLang;
+        const cfg = state[lang];
+        populateFontOptions(lang);
+        ctrlSize.value = cfg.size;
+        ctrlSpacing.value = cfg.spacing;
+        ctrlLine.value = cfg.line;
+        outSize.textContent = cfg.size + ' px';
+        outSpacing.textContent = cfg.spacing.toFixed(2) + ' em';
+        outLine.textContent = cfg.line.toFixed(2);
+
+        document.querySelectorAll('[data-lang-tab]').forEach(tab => {
+          tab.setAttribute('aria-selected', String(tab.dataset.langTab === lang));
+        });
+      }
+
+      function renderDemo() {
+        tvDemo.dataset.theme = state.theme;
+        tvDemo.dataset.toolbar = state.toolbar;
+        tvDemo.style.setProperty('--reader-width', widthMap[state.width]);
+
+        for (const lang of ['zh', 'en']) {
+          const cfg = state[lang];
+          ensureGoogleFont(lang, cfg.font);
+          tvDemo.style.setProperty(`--${lang}-font`, cfg.font);
+          tvDemo.style.setProperty(`--${lang}-size`, cfg.size + 'px');
+          tvDemo.style.setProperty(`--${lang}-spacing`, cfg.spacing + 'em');
+          tvDemo.style.setProperty(`--${lang}-height`, String(cfg.line));
+        }
+
+        demoFigure.hidden = !state.showImages;
+        toggleImagesBtn.setAttribute('aria-pressed', String(state.showImages));
+
+        document.querySelectorAll('[data-demo-theme]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.demoTheme === state.theme));
+        });
+        document.querySelectorAll('[data-demo-width]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.demoWidth === state.width));
+        });
+        document.querySelectorAll('[data-demo-pos]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.demoPos === state.toolbar));
+        });
+
+        specZh.textContent = `${shortFontName('zh', state.zh.font)} · ${state.zh.size}px / ${state.zh.line.toFixed(2)}`;
+        specEn.textContent = `${shortFontName('en', state.en.font)} · ${state.en.size}px / ${state.en.line.toFixed(2)}`;
+      }
+
+      // Mode switch: Clutter vs Reader
+      function setViewMode(mode) {
+        const isReader = mode === 'reader';
+        tvDemo.hidden = !isReader;
+        clutteredView.hidden = isReader;
+        btnModeReader.setAttribute('aria-pressed', String(isReader));
+        btnModeClutter.setAttribute('aria-pressed', String(!isReader));
+      }
+
+      btnModeClutter.addEventListener('click', () => setViewMode('clutter'));
+      btnModeReader.addEventListener('click', () => setViewMode('reader'));
+      btnTryReader.addEventListener('click', () => {
+        setViewMode('reader');
+        showToast('已開啟字讀閱讀模式，干擾元素已過濾');
+      });
+
+      // Demo toolbar controls
+      document.querySelectorAll('[data-demo-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.demoTheme;
+          renderDemo();
+        });
+      });
+
+      document.querySelectorAll('[data-demo-width]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.width = btn.dataset.demoWidth;
+          renderDemo();
+        });
+      });
+
+      document.querySelectorAll('[data-demo-pos]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.toolbar = btn.dataset.demoPos;
+          renderDemo();
+        });
+      });
+
+      toggleImagesBtn.addEventListener('click', () => {
+        state.showImages = !state.showImages;
+        renderDemo();
+      });
+
+      // Typography panel controls
+      document.querySelectorAll('[data-lang-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.activeLang = tab.dataset.langTab;
+          syncControlsFromState();
+        });
+      });
+
+      ctrlFont.addEventListener('change', () => {
+        state[state.activeLang].font = ctrlFont.value;
+        renderDemo();
+      });
+
+      ctrlSize.addEventListener('input', () => {
+        state[state.activeLang].size = Number(ctrlSize.value);
+        outSize.textContent = ctrlSize.value + ' px';
+        renderDemo();
+      });
+
+      ctrlSpacing.addEventListener('input', () => {
+        const val = Number(ctrlSpacing.value);
+        state[state.activeLang].spacing = val;
+        outSpacing.textContent = val.toFixed(2) + ' em';
+        renderDemo();
+      });
+
+      ctrlLine.addEventListener('input', () => {
+        const val = Number(ctrlLine.value);
+        state[state.activeLang].line = val;
+        outLine.textContent = val.toFixed(2);
+        renderDemo();
+      });
+
+      document.getElementById('demo-reset-btn').addEventListener('click', () => {
+        const keepLang = state.activeLang;
+        state = defaultDemoState();
+        state.activeLang = keepLang;
+        syncControlsFromState();
+        renderDemo();
+        showToast('已重設示範排版');
+      });
+
+      // Export dropdown
+      exportBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = exportMenu.hidden;
+        exportMenu.hidden = !willOpen;
+        exportBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+
+      exportMenu.querySelectorAll('button').forEach(item => {
+        item.addEventListener('click', () => {
+          exportMenu.hidden = true;
+          exportBtn.setAttribute('aria-expanded', 'false');
+          showToast(item.dataset.exportAction);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!exportMenu.hidden && !exportMenu.contains(e.target) && e.target !== exportBtn) {
+          exportMenu.hidden = true;
+          exportBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // ── Install Tabs ──
+      const installTabs = document.querySelectorAll('[data-install-tab]');
+      const panelZip = document.getElementById('panel-install-zip');
+      const panelSrc = document.getElementById('panel-install-src');
+
+      installTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const isZip = tab.dataset.installTab === 'zip';
+          installTabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+          panelZip.hidden = !isZip;
+          panelSrc.hidden = isZip;
+        });
+      });
+
+      // ── Copy Buttons ──
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const text = btn.dataset.copy;
+          const original = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = '已複製 ✓';
+          } catch {
+            btn.textContent = '請手動複製';
+          }
+          setTimeout(() => { btn.textContent = original; }, 1600);
+        });
+      });
+
+      // Init
+      syncControlsFromState();
+      renderDemo();
+    })();
+  </script>
+</body>
+</html>

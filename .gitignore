@@ -1,0 +1,24 @@
+# 相依套件
+node_modules/
+
+# 打包輸出：dist/ 由 npm run build 產生，releases/ 的 zip 由 npm run package 產生。
+# 安裝包請上傳到 GitHub Releases 提供下載，不要提交進 repo。
+dist/
+releases/
+
+# 本機測試用的真實網頁（可能含有版權內容，只留在自己電腦）
+tests/fixtures/local/
+
+# 記錄檔與暫存
+*.log
+npm-debug.log*
+.vite/
+coverage/
+
+# 作業系統與編輯器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

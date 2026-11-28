@@ -1,0 +1,24 @@
+{
+  "name": "textview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "字讀｜網頁閱讀模式 Chrome 擴充功能",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build -c vite.reader.config.js",
+    "dev": "node scripts/dev.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "node scripts/package.js"
+  },
+  "devDependencies": {
+    "@vicons/ionicons5": "0.12.0",
+    "@vitejs/plugin-vue": "5.2.1",
+    "fflate": "0.8.2",
+    "jsdom": "25.0.1",
+    "naive-ui": "2.41.0",
+    "vite": "5.4.11",
+    "vitest": "2.1.8",
+    "vue": "3.5.13"
+  }
+}
