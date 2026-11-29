@@ -21,6 +21,30 @@ export function createExporters({title, byline, leadText, sourceUrl, authors, pu
   function escapeMarkdown(text) {
     return text.replace(/([\\*_\[\]`~^+=<>])/g, '\\$1');
   }
+  const blockTags = /^(?:BLOCKQUOTE|DD|DIV|DL|DT|FIGCAPTION|FIGURE|H[1-6]|HR|LI|OL|P|PRE|SECTION|TABLE|UL)$/;
+  const isBlock = node => node?.nodeType === Node.ELEMENT_NODE && blockTags.test(node.tagName);
+  // Collapse runs of blank lines to one and empty whitespace-only lines, leaving code fences untouched.
+  function tidyBlankLines(text) {
+    const output = [];
+    let fence = null;
+    for (const line of text.split('\n')) {
+      const marker = line.trim().match(/^(~{3,}|`{3,})/)?.[1];
+      if (fence) {
+        output.push(line);
+        if (marker && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = null;
+        continue;
+      }
+      if (marker) fence = marker;
+      if (!line.trim()) {
+        if (output.length && output[output.length - 1] !== '') output.push('');
+        continue;
+      }
+      output.push(line);
+    }
+    while (output[0] === '') output.shift();
+    while (output[output.length - 1] === '') output.pop();
+    return output.join('\n');
+  }
   const isCompactRow = node => node.classList?.contains('compact-row') ||
     (node.tagName === 'DIV' && node.textContent.trim() &&
     !node.querySelector('div, section, p, br, h1, h2, h3, h4, h5, h6, ul, ol, dl, table, blockquote, pre, figure, img'));
@@ -50,7 +74,11 @@ export function createExporters({title, byline, leadText, sourceUrl, authors, pu
     return pieces.join('');
   }
   function markdown(node) {
-    if (node.nodeType === Node.TEXT_NODE) return escapeMarkdown(node.data.replace(/\s+/g, ' '));
+    if (node.nodeType === Node.TEXT_NODE) {
+      // Indentation between block elements is layout, not text; a stray space would indent the next block.
+      if (!node.data.trim() && (isBlock(node.previousSibling) || isBlock(node.nextSibling))) return '';
+      return escapeMarkdown(node.data.replace(/\s+/g, ' '));
+    }
     if (/^H[1-6]$/.test(node.tagName)) return '#'.repeat(Number(node.tagName[1]))+' '+node.textContent.trim()+'\n\n';
     if (node.tagName === 'PRE') {
       const language = node.querySelector('code')?.className.match(/(?:^| )language-([\w+-]+)/)?.[1] || '';
@@ -61,10 +89,12 @@ export function createExporters({title, byline, leadText, sourceUrl, authors, pu
       return [...node.children].filter(item => item.tagName === 'LI').map((item, index) => {
         const lead = node.tagName === 'OL' ? (index+1)+'. ' : '- ';
         const task = item.querySelector(':scope > input, :scope > p > input');
-        const value = [...item.childNodes].map(markdown).join('').trim();
+        // A nested list starts on its own line and is indented under the item's text.
+        const value = tidyBlankLines([...item.childNodes]
+          .map(child => (child.tagName === 'UL' || child.tagName === 'OL' ? '\n' : '')+markdown(child)).join(''));
         const lines = value.split('\n');
-        return lead+(task ? (task.checked ? '[x] ' : '[ ] ') : '')+lines[0]+
-          lines.slice(1).map(line => '\n'+' '.repeat(lead.length)+line).join('')+'\n';
+        return lead+(task ? (task.checked ? '[x] ' : '[ ] ') : '')+lines[0].trimStart()+
+          lines.slice(1).map(line => '\n'+(line ? ' '.repeat(lead.length)+line : '')).join('')+'\n';
       }).join('')+'\n';
     }
     if (node.tagName === 'TABLE') {
@@ -78,8 +108,9 @@ export function createExporters({title, byline, leadText, sourceUrl, authors, pu
       const hasHeader = [...rows[0].cells].some(cell => cell.tagName === 'TH');
       const caption = node.caption ? markdown(node.caption).trim() : '';
       const header = hasHeader ? rows.shift() : null;
-      return [caption, line(cells(header)), line(Array(width).fill('---')), ...rows.map(row => line(cells(row)))]
-        .filter(Boolean).join('\n')+'\n\n';
+      const table = [line(cells(header)), line(Array(width).fill('---')), ...rows.map(row => line(cells(row)))].join('\n');
+      // A blank line keeps the caption from being read as part of the table.
+      return '\n\n'+(caption ? caption+'\n\n' : '')+table+'\n\n';
     }
     if (node.tagName === 'IMG') return '!['+escapeMarkdown(node.alt)+'](<'+node.dataset.src+'>)';
     if (node.tagName === 'BR') return '\\'+'\n';
@@ -106,7 +137,9 @@ export function createExporters({title, byline, leadText, sourceUrl, authors, pu
     if (node.tagName === 'DT') return joined.trim()+'\n';
     if (node.tagName === 'DD') return ': '+joined.trim()+'\n';
     if (node.tagName === 'DL') return joined+'\n';
-    if (node.tagName === 'BLOCKQUOTE') return joined.trim().split('\n').map(line => '> '+line).join('\n')+'\n\n';
+    if (node.tagName === 'BLOCKQUOTE') {
+      return '\n\n'+tidyBlankLines(joined).split('\n').map(line => line ? '> '+line : '>').join('\n')+'\n\n';
+    }
     if (/^(P|DIV|SECTION|FIGURE|FIGCAPTION)$/.test(node.tagName)) {
       const content = joined.replace(/(?:\\\n\s*)+$/, '').trim();
       return content ? '\n\n'+content+'\n\n' : '';
@@ -170,7 +203,7 @@ export function createExporters({title, byline, leadText, sourceUrl, authors, pu
       '# '+escapeMarkdown(title.replace(/\s+/g, ' ')),
       escapeMarkdown(leadText),
       escapeMarkdown(byline),
-      markdown(markdownBody).trim(),
+      tidyBlankLines(markdown(markdownBody)),
       '<'+sourceUrl+'>',
       [...abbreviations].map(([term, meaning]) => '*['+term+']: '+meaning).join('\n')
     ].filter(Boolean).join('\n\n');

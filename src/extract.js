@@ -24,22 +24,47 @@ export function extract(doc = document) {
       return true;
     }
   }
+  // Infinite-scroll sites (e.g. 商業周刊, which appends <main class="Single"> per article) keep several
+  // complete articles on one page. Read the one the reader is looking at, not the first one.
+  const fullArticles = (() => {
+    const candidates = [...doc.querySelectorAll('main, article, [itemtype*="Article"]')]
+      .filter(node => node.querySelector('h1') && inlineText(node.textContent).length >= 400);
+    return candidates.filter(node => !candidates.some(other => other !== node && other.contains(node)));
+  })();
+  const currentArticle = (() => {
+    if (fullArticles.length < 2) return null;
+    const rects = fullArticles.map(node => node.getBoundingClientRect());
+    if (rects.every(rect => !rect.height)) {
+      // No layout information (e.g. tests): fall back to the article whose heading matches the page title.
+      return fullArticles.find(node => doc.title.includes(inlineText(node.querySelector('h1').textContent))) || null;
+    }
+    // The article under the upper third of the viewport; otherwise the one with the most of itself on screen.
+    const line = win.innerHeight / 3;
+    const under = fullArticles.find((node, index) => rects[index].top <= line && rects[index].bottom > line);
+    if (under) return under;
+    const visible = rect => Math.max(0, Math.min(rect.bottom, win.innerHeight) - Math.max(rect.top, 0));
+    return fullArticles.reduce((best, node, index) => visible(rects[index]) > visible(rects[fullArticles.indexOf(best)]) ? node : best);
+  })();
   const ogUrl = doc.querySelector('meta[property="og:url"]')?.getAttribute('content');
   const ogTitle = inlineText(doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || '');
-  const staleMeta = Boolean(ogUrl) && !describesThisPage(ogUrl) && Boolean(ogTitle) && !inlineText(doc.title).includes(ogTitle);
-  const metadata = selectors => [...new Set([...doc.querySelectorAll(selectors)]
+  // Page-level <meta> tags describe the first article of an infinite-scroll page.
+  const staleMeta = (Boolean(ogUrl) && !describesThisPage(ogUrl) && Boolean(ogTitle) && !inlineText(doc.title).includes(ogTitle)) ||
+    Boolean(currentArticle && currentArticle !== fullArticles[0]);
+  const metadata = (selectors, root = doc) => [...new Set([...root.querySelectorAll(selectors)]
     .filter(node => !(staleMeta && node.tagName === 'META'))
     .map(node => inlineText(node.getAttribute('content') || node.getAttribute('datetime') || node.textContent))
     .filter(Boolean))];
   // "(3) Video title - YouTube": drop the unread-notification count some sites prefix to the title.
-  const title = inlineText(metadata('meta[property="og:title"]')[0] ||
+  const title = inlineText((currentArticle && currentArticle.querySelector('h1').textContent) ||
+    metadata('meta[property="og:title"]')[0] ||
     doc.querySelector('article h1, main h1')?.textContent || doc.title.replace(/^\(\d+\+?\)\s+/, ''));
   const isBusinessWeekly = /^(?:www\.)?businessweekly\.com\.tw$/i.test(pageUrl.hostname);
   const isBusinessWeeklyHome = isBusinessWeekly && pageUrl.pathname === '/';
-  const authors = metadata('meta[name="author"], meta[name="article:author"], [rel="author"]')
+  const authors = metadata('meta[name="author"], meta[name="article:author"], [rel="author"]', currentArticle && staleMeta ? currentArticle : doc)
     .filter(value => !/^https?:/i.test(value));
   if (isBusinessWeekly && !authors.length) {
-    const author = metadata('main.Single .Single-author-row-name')[0]?.replace(/^撰文者\s*[:：]\s*/, '');
+    const author = metadata('.Single-author-row-name', currentArticle || doc.querySelector('main.Single') || doc)[0]
+      ?.replace(/^撰文者\s*[:：]\s*/, '');
     if (author) authors.push(author);
   }
   const publishedAt = metadata('meta[property="article:published_time"], meta[itemprop="datePublished"], time[itemprop="datePublished"]')[0];
@@ -47,6 +72,17 @@ export function extract(doc = document) {
     .filter(Boolean).join(' · ');
   const clean = doc.body?.cloneNode(true);
   if (!clean) return null;
+  // Find the copies of the other articles now, while the clone still mirrors the live page;
+  // they are removed after hidden elements are pruned (that pass relies on the two trees matching).
+  const pathOf = node => {
+    const path = [];
+    for (let current = node; current !== doc.body; current = current.parentElement) {
+      path.unshift([...current.parentElement.children].indexOf(current));
+    }
+    return path;
+  };
+  const otherArticles = currentArticle ? fullArticles.filter(node => node !== currentArticle)
+    .map(node => pathOf(node).reduce((copy, index) => copy?.children[index], clean)).filter(Boolean) : [];
   const proseLength = node => [...node.querySelectorAll('p, blockquote, pre')]
     .reduce((sum, block) => sum + inlineText(block.textContent).length, 0);
   const linkRatio = node => {
@@ -82,6 +118,7 @@ export function extract(doc = document) {
     hidden.forEach(node => node.remove());
   }
   pruneHidden(doc.body, clean);
+  otherArticles.forEach(node => node.remove());
   const unlikelyTokens = new Set(('ad ads adsense advert advertisement banner breadcrumb breadcrumbs comment comments ' +
     'community consent cookie disqus footer gdpr masthead menu modal newsletter outbrain overlay pager pagination ' +
     'popular popup promo promotion ranking recommend recommended recommendation related remark replies rss share ' +

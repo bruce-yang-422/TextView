@@ -125,6 +125,112 @@ describe('被廣告切開的一般新聞頁', () => {
   });
 });
 
+describe('無限捲動：同一頁有多篇文章（商業周刊的結構）', () => {
+  const story = (n, words) => '<main class="Single" id="Single_'+n+'"><div class="Single-left-part">'+
+    '<h1>第'+n+'篇：'+words+'</h1><div class="Single-author-row-name">撰文者：作者'+n+'</div>'+
+    '<div class="Single-article WebContent">'+
+    ('<p>第'+n+'篇的內文，談的是'+words+'。這是一段足夠長的文章內容，包含逗號、句號，用來確認只會擷取正在閱讀的那一篇。</p>').repeat(10)+
+    '</div></div></main>';
+  const page = title => '<html><head><title>'+title+'</title>'+
+    '<meta property="og:title" content="第1篇：企業傳承"><meta property="og:url" content="https://www.businessweekly.com.tw/focus/blog/1">'+
+    '<meta property="og:description" content="第一篇的摘要"></head><body>'+
+    story(1, '企業傳承')+story(2, '高齡職場')+story(3, '家族信託')+'</body></html>';
+
+  it('沒有版面資訊時，依頁面標題（捲動時會被網站更新）選出正在看的那篇', () => {
+    const article = load(page('第2篇：高齡職場－商周'), 'https://www.businessweekly.com.tw/focus/blog/2');
+    const text = textOf(article);
+    expect(article.title).toBe('第2篇：高齡職場');
+    expect(text).toContain('第2篇的內文');
+    expect(text).not.toContain('第1篇的內文');
+    expect(text).not.toContain('第3篇的內文');
+    expect(article.authors).toEqual(['作者2']);
+    expect(article.leadText).toBe('');
+  });
+
+  it('依畫面位置選出視窗上方三分之一處的那篇', () => {
+    const article = load(page('商周'), 'https://www.businessweekly.com.tw/focus/blog/3', document => {
+      // Pretend the page is scrolled so that the third article covers the upper part of the viewport.
+      const positions = {Single_1: [-3000, -1800], Single_2: [-1800, 100], Single_3: [100, 1500]};
+      for (const [id, [top, bottom]] of Object.entries(positions)) {
+        document.getElementById(id).getBoundingClientRect = () => ({top, bottom, height: bottom - top});
+      }
+    });
+    expect(article.title).toBe('第3篇：家族信託');
+    expect(textOf(article)).toContain('第3篇的內文');
+    expect(textOf(article)).not.toContain('第2篇的內文');
+  });
+
+  it('一般文章頁的相關文章摘要卡片不會被當成多篇文章', () => {
+    const teaser = n => '<article class="card"><h2>相關文章'+n+'</h2><p>簡短摘要。</p></article>';
+    const article = load('<html><head><title>主文</title></head><body><main><article><h1>主文</h1>'+
+      ('<p>主文的段落，這是一段足夠長的文章內容，包含逗號、句號。</p>').repeat(6)+'</article>'+
+      teaser(1)+teaser(2)+teaser(3)+'</main></body></html>', 'https://example.com/post');
+    expect(article.title).toBe('主文');
+    expect(textOf(article)).toContain('主文的段落');
+  });
+});
+
+describe('Markdown 匯出', () => {
+  const html = `<html><head><title>格式測試</title></head><body><article><h1>格式測試</h1>
+    <p>中英混排的 <strong>粗體 bold</strong>、<em>斜體</em>、<del>刪除</del>、<ins>插入</ins>、<mark>標記</mark>，
+    H<sub>2</sub>O 與 x<sup>2</sup>，以及 <abbr title="HyperText Markup Language">HTML</abbr> 縮寫，還有 <code>npm run build</code>。</p>
+    <p>星號 * 與底線 _ 和 [方括號] 要跳脫。</p>
+    <ul><li><input type="checkbox" checked> 已完成</li><li><input type="checkbox"> 未完成</li></ul>
+    <ol><li>第一步</li><li>第二步<ul><li>子項目</li></ul></li></ol>
+    <table><caption>選舉結果</caption><tr><th>政黨</th><th>席次</th></tr><tr><td>甲黨 | A</td><td>27</td></tr></table>
+    <pre><code class="language-js">const a = "~~~";\n\n\nconsole.log(a);</code></pre>
+    <blockquote><p>引用第一段</p><p>引用第二段</p></blockquote>
+    <p><a href="https://example.com/a b">有空格的連結</a> <img src="https://example.com/p.png" alt="圖片"></p>
+    </article></body></html>`;
+  const markdown = markdownOf(load(html, 'https://example.com/post'));
+
+  it('輸出乾淨、結構正確的 Markdown', () => {
+    expect(markdown).toBe([
+      '# 格式測試',
+      '',
+      '中英混排的 **粗體 bold**、*斜體*、~~刪除~~、++插入++、==標記==， H~2~O 與 x^2^，以及 HTML 縮寫，還有 `npm run build`。',
+      '',
+      '星號 \\* 與底線 \\_ 和 \\[方括號\\] 要跳脫。',
+      '',
+      '- [x] 已完成',
+      '- [ ] 未完成',
+      '',
+      '1. 第一步',
+      '2. 第二步',
+      '   - 子項目',
+      '',
+      '選舉結果',
+      '',
+      '| 政黨 | 席次 |',
+      '| --- | --- |',
+      '| 甲黨 \\| A | 27 |',
+      '',
+      '~~~~js',
+      'const a = "~~~";',
+      '',
+      '',
+      'console.log(a);',
+      '~~~~',
+      '',
+      '> 引用第一段',
+      '>',
+      '> 引用第二段',
+      '',
+      '[有空格的連結](<https://example.com/a%20b>) ![圖片](<https://example.com/p.png>)',
+      '',
+      '<https://example.com/post>',
+      '',
+      '*[HTML]: HyperText Markup Language'
+    ].join('\n'));
+  });
+
+  it('不會出現只有空白的行，也不會有多個連續空行（程式碼區塊除外）', () => {
+    const outsideCode = markdown.replace(/~~~~js[\s\S]*?~~~~/, 'CODE');
+    expect(outsideCode).not.toMatch(/^[ \t]+$/m);
+    expect(outsideCode).not.toMatch(/\n{3,}/);
+  });
+});
+
 describe('邊界情況', () => {
   const paragraph = '這是一段足夠長的文章內容，包含逗號、句號。用來確認擷取規則在各種頁面結構下的行為。';
 
