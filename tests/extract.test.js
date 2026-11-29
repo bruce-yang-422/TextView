@@ -153,6 +153,23 @@ describe('邊界情況', () => {
     expect(textOf(article).length).toBeLessThan(40);
   });
 
+  it('單頁應用程式（例如 YouTube）站內切換後，不採用過期的 og:title 與 og:description', () => {
+    const page = (ogUrl, ogTitle, title) => '<html><head><title>'+title+'</title>'+
+      '<meta property="og:url" content="'+ogUrl+'"><meta property="og:title" content="'+ogTitle+'">'+
+      '<meta property="og:description" content="第一支影片的說明"><meta property="article:published_time" content="2026-11-11T00:00:00Z">'+
+      '</head><body><article><p>'+paragraph+'</p><p>'+paragraph+'</p></article></body></html>';
+    const stale = load(page('https://www.youtube.com/watch?v=first', '日本鐵路便當', '(5) 綠營全台席次增加 - YouTube'),
+      'https://www.youtube.com/watch?v=second');
+    expect(stale.title).toBe('綠營全台席次增加 - YouTube');
+    expect(stale.leadText).toBe('');
+    expect(stale.publishedAt).toBeUndefined();
+    // A canonical og:url that only differs by a slug still describes this page.
+    const canonical = load(page('https://news.example.com/2026/123-green-space', '城市綠地新規上路', '城市綠地新規上路 | 示範日報'),
+      'https://news.example.com/2026/123');
+    expect(canonical.title).toBe('城市綠地新規上路');
+    expect(canonical.publishedAt).toBe('2026-11-11T00:00:00Z');
+  });
+
   it('Markdown 原始檔保留原文供匯出', () => {
     const article = load('<title>README.md</title><body><pre># 標題\n\n內容</pre></body>', 'https://example.com/README.md');
     expect(article.rawMarkdown).toBe('# 標題\n\n內容');

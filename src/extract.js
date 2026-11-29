@@ -11,11 +11,29 @@ export function extract(doc = document) {
     doc.body?.children.length === 1 && doc.body.firstElementChild.tagName === 'PRE'
     ? doc.body.firstElementChild.textContent : null;
   const inlineText = value => value.replace(/\s+/g, ' ').trim();
+  // Single-page apps such as YouTube change the URL without updating <meta> tags, so after in-app
+  // navigation og:title, og:description and friends still describe the first page that was loaded.
+  // Treat them as stale when og:url points elsewhere and og:title does not match the document title
+  // (a canonical URL that merely differs, e.g. by a slug, keeps a matching title).
+  function describesThisPage(value) {
+    try {
+      const url = new URL(value, sourceUrl);
+      if (url.pathname.replace(/\/$/, '') !== pageUrl.pathname.replace(/\/$/, '')) return false;
+      return [...url.searchParams].every(([key, item]) => pageUrl.searchParams.get(key) === item);
+    } catch {
+      return true;
+    }
+  }
+  const ogUrl = doc.querySelector('meta[property="og:url"]')?.getAttribute('content');
+  const ogTitle = inlineText(doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || '');
+  const staleMeta = Boolean(ogUrl) && !describesThisPage(ogUrl) && Boolean(ogTitle) && !inlineText(doc.title).includes(ogTitle);
   const metadata = selectors => [...new Set([...doc.querySelectorAll(selectors)]
+    .filter(node => !(staleMeta && node.tagName === 'META'))
     .map(node => inlineText(node.getAttribute('content') || node.getAttribute('datetime') || node.textContent))
     .filter(Boolean))];
+  // "(3) Video title - YouTube": drop the unread-notification count some sites prefix to the title.
   const title = inlineText(metadata('meta[property="og:title"]')[0] ||
-    doc.querySelector('article h1, main h1')?.textContent || doc.title);
+    doc.querySelector('article h1, main h1')?.textContent || doc.title.replace(/^\(\d+\+?\)\s+/, ''));
   const isBusinessWeekly = /^(?:www\.)?businessweekly\.com\.tw$/i.test(pageUrl.hostname);
   const isBusinessWeeklyHome = isBusinessWeekly && pageUrl.pathname === '/';
   const authors = metadata('meta[name="author"], meta[name="article:author"], [rel="author"]')
