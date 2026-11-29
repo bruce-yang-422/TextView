@@ -196,7 +196,7 @@
         <div class="section-head" data-reveal>
           <span class="section-kicker">Interactive Preview</span>
           <h2 id="demo-heading">先別急著安裝，直接在這裡體驗字讀</h2>
-          <p>切換「雜亂原網頁」與「字讀閱讀模式」，在右側面板一鍵切換閱讀預設、獨立調整中英字型與行高，或實際試用文章匯出預覽。</p>
+          <p>切換「雜亂原網頁」與「字讀閱讀模式」，直接操作與擴充功能一致的工具列與「排版設定」面板——獨立微調中英字型、字級、行高與預設，並即時試用匯出預覽。</p>
         </div>
 
         <div class="demo-shell" data-reveal>
@@ -266,164 +266,287 @@
           </div>
 
           <!-- After: Authentic TextView Reader -->
-          <div id="tv-demo" class="tv-demo" data-theme="light" data-toolbar="top">
-            <div class="tv-toolbar-wrap">
+          <div id="tv-demo" class="tv-demo" data-theme="light" data-toolbar="top" tabindex="-1">
+            <header class="tv-header">
               <div class="tv-toolbar">
                 <div class="tv-brand">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <svg class="tv-brand-mark" viewBox="0 0 128 128" aria-hidden="true">
                     <rect x="4" y="4" width="120" height="120" rx="28" fill="#13243B"/>
                     <path d="M30 29h68v12H70v29H58V41H30z" fill="#F8FAFC"/>
                     <rect x="30" y="80" width="68" height="10" rx="5" fill="#76E2C1"/>
                     <rect x="30" y="99" width="43" height="10" rx="5" fill="#76E2C1"/>
                   </svg>
-                  <span class="tv-brand-label">字讀</span>
+                  <span class="tv-brand-name">字讀</span>
+                  <span class="tv-brand-meta">TextView</span>
                 </div>
 
-                <div class="tv-group" role="group" aria-label="閱讀主題">
-                  <button type="button" class="tv-swatch" data-demo-theme="light" data-theme="light" title="淺色" aria-label="淺色主題" aria-pressed="true"></button>
-                  <button type="button" class="tv-swatch" data-demo-theme="sepia" data-theme="sepia" title="米黃護眼" aria-label="米黃護眼主題" aria-pressed="false"></button>
-                  <button type="button" class="tv-swatch" data-demo-theme="dark" data-theme="dark" title="深色" aria-label="深色主題" aria-pressed="false"></button>
-                </div>
+                <div class="tv-controls">
+                  <div class="tv-toolbar-section" data-label="閱讀">
+                    <button type="button" id="demo-toggle-images" data-rail-icon="image" aria-pressed="true" title="隱藏圖片" aria-label="隱藏圖片">
+                      <span class="tv-icon-label">隱藏圖片</span>
+                      <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="15.75" cy="8.75" r="1.5" fill="currentColor" stroke="none"/><path d="m3 17 5.5-6 4.5 5 2.5-2.5L21 18"/></svg>
+                    </button>
+                    <button type="button" id="demo-fullscreen-btn" data-rail-icon="fullscreen" aria-pressed="false" title="全螢幕" aria-label="全螢幕">
+                      <span class="tv-icon-label">全螢幕</span>
+                      <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg>
+                    </button>
+                  </div>
 
-                <div class="tv-pill-group" role="group" aria-label="閱讀欄寬">
-                  <button type="button" class="tv-btn" data-demo-width="standard" aria-pressed="true" title="標準欄寬 (75ch)">標準</button>
-                  <button type="button" class="tv-btn" data-demo-width="wide" aria-pressed="false" title="寬版欄寬 (115ch)">寬版</button>
-                  <button type="button" class="tv-btn" data-demo-width="full" aria-pressed="false" title="滿寬">滿寬</button>
-                </div>
+                  <div class="tv-toolbar-section" data-label="行高">
+                    <div class="tv-line-height-controls" role="group" aria-label="行高快捷調整">
+                      <button type="button" id="demo-line-less" data-rail-icon="line-less" title="縮小行高" aria-label="縮小行高">
+                        <span class="tv-icon-label">−</span>
+                        <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6m-2-2 2 2 2-2m-2 14v-6m-2 2 2-2 2 2m4-10h8m-8 5h8m-8 5h8"/></svg>
+                      </button>
+                      <button type="button" id="demo-line-more" data-rail-icon="line-more" title="加大行高" aria-label="加大行高">
+                        <span class="tv-icon-label">＋</span>
+                        <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M4 6l2-2 2 2M4 18l2 2 2-2m4-11h8m-8 5h8m-8 5h8"/></svg>
+                      </button>
+                      <button type="button" id="demo-line-reset" data-rail-icon="reset" title="恢復預設行高" aria-label="恢復預設行高">
+                        <span class="tv-icon-label">↶</span>
+                        <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a8 8 0 1 1 1 8M5 4v5h5"/></svg>
+                      </button>
+                    </div>
+                  </div>
 
-                <div class="tv-group">
-                  <button type="button" class="tv-btn tv-btn-outline" id="demo-toggle-images" aria-pressed="true" title="顯示或隱藏圖片">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                    <span class="tv-btn-text">圖片</span>
-                  </button>
-                </div>
+                  <div class="tv-toolbar-section" data-label="欄寬">
+                    <div class="tv-layout-picker" role="group" aria-label="閱讀欄寬">
+                      <button type="button" data-demo-width="standard" data-rail-icon="width-standard" aria-pressed="true" title="標準欄寬" aria-label="標準欄寬">
+                        <span class="tv-icon-label">標準</span>
+                        <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9h4m-4 3h4m-4 3h4"/></svg>
+                      </button>
+                      <button type="button" data-demo-width="wide" data-rail-icon="width-wide" aria-pressed="false" title="寬版欄寬" aria-label="寬版欄寬">
+                        <span class="tv-icon-label">寬版</span>
+                        <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8m-8 3h8m-8 3h8"/></svg>
+                      </button>
+                      <button type="button" data-demo-width="full" data-rail-icon="width-full" aria-pressed="false" title="滿寬欄寬" aria-label="滿寬欄寬">
+                        <span class="tv-icon-label">滿寬</span>
+                        <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6.5 9h11m-11 3h11m-11 3h11"/></svg>
+                      </button>
+                    </div>
+                  </div>
 
-                <div class="tv-group tv-export-wrap">
-                  <button type="button" class="tv-btn tv-btn-accent" id="demo-export-btn" aria-expanded="false" aria-haspopup="menu" title="試用文章匯出">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span class="tv-btn-text">匯出 ▾</span>
-                  </button>
-                  <div class="tv-export-menu" id="demo-export-menu" role="menu" hidden>
-                    <button type="button" role="menuitem" data-export-format="copy">複製純文字</button>
-                    <button type="button" role="menuitem" data-export-format="txt">預覽／下載 TXT</button>
-                    <button type="button" role="menuitem" data-export-format="json">預覽／下載 JSON</button>
-                    <button type="button" role="menuitem" data-export-format="html">預覽／下載 HTML</button>
-                    <button type="button" role="menuitem" data-export-format="md">預覽／下載 Markdown</button>
-                    <button type="button" role="menuitem" data-export-format="png">截圖 PNG</button>
-                    <button type="button" role="menuitem" data-export-format="pdf">列印／另存 PDF</button>
+                  <div class="tv-toolbar-section" data-label="主題">
+                    <div class="tv-theme-picker" role="group" aria-label="閱讀主題">
+                      <button type="button" class="tv-theme-swatch" data-demo-theme="light" title="淺色" aria-label="淺色" aria-pressed="true"></button>
+                      <button type="button" class="tv-theme-swatch" data-demo-theme="sepia" title="米黃護眼" aria-label="米黃護眼" aria-pressed="false"></button>
+                      <button type="button" class="tv-theme-swatch" data-demo-theme="dark" title="深色" aria-label="深色" aria-pressed="false"></button>
+                    </div>
+                  </div>
+
+                  <div class="tv-toolbar-section" data-label="設定">
+                    <button type="button" class="tv-preferences-toggle" id="demo-settings-toggle" data-rail-icon="settings" aria-controls="demo-preferences-panel" aria-expanded="false" title="排版設定" aria-label="排版設定">
+                      <span class="tv-icon-label">排版設定</span>
+                      <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l.5 2.6 1.4.8 2.5-.9 2 3.5-2 1.7v1.6l2 1.7-2 3.5-2.5-.9-1.4.8-.5 2.6h-4l-.5-2.6-1.4-.8-2.5.9-2-3.5 2-1.7v-1.6l-2-1.7 2-3.5 2.5.9 1.4-.8z" transform="translate(0 .5)"/><circle cx="12" cy="12" r="2.8"/></svg>
+                      <svg class="tv-control-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
                   </div>
                 </div>
+
+                <div class="tv-actions">
+                  <button type="button" class="tv-capture-trigger" id="demo-capture-btn" data-rail-icon="camera" title="截取目前畫面" aria-label="截取目前畫面">
+                    <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H8l1.5-2h5L16 6h2.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.25"/></svg>
+                    <span class="tv-icon-label">截圖</span>
+                  </button>
+
+                  <details class="tv-export" id="demo-export-details">
+                    <summary data-rail-icon="export" title="匯出" aria-label="匯出">
+                      <span class="tv-icon-label">匯出</span>
+                      <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+                      <svg class="tv-control-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="tv-export-menu" role="menu">
+                      <button type="button" role="menuitem" data-export-format="copy">複製純文字</button>
+                      <button type="button" role="menuitem" data-export-format="txt">下載 TXT</button>
+                      <button type="button" role="menuitem" data-export-format="json">下載 JSON</button>
+                      <button type="button" role="menuitem" data-export-format="html">下載 HTML</button>
+                      <button type="button" role="menuitem" data-export-format="md">下載 Markdown</button>
+                      <button type="button" role="menuitem" data-export-format="pdf">列印／另存 PDF</button>
+                    </div>
+                  </details>
+
+                  <button type="button" class="tv-close-btn" id="demo-close-reader" data-rail-icon="close" title="關閉閱讀模式" aria-label="關閉閱讀模式">
+                    <span class="tv-icon-label">關閉</span>
+                    <svg class="tv-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </div>
               </div>
+            </header>
+
+            <div class="tv-reader-content">
+              <article class="tv-article-card" id="tv-article-card" aria-label="字讀閱讀模式示範文章">
+                <h1>為什麼中英混排的長文，總是特別容易讀累？</h1>
+                <p class="tv-lead">當中文方塊字遇上拉丁字母，分開微調字型、字級與行高，就能讓閱讀節奏瞬間安定下來。</p>
+                <small>編輯室專欄 · 2026-11-29 · example.tw</small>
+
+                <p>在日常閱讀技術文件或深度報導時，我們經常同時面對繁體中文與 English terminology。當網頁沒有針對兩種文字分別設定視覺比例，方塊字與拉丁字母的 x-height 差異，會讓段落顯得忽大忽小、閱讀節奏不自覺地斷裂。</p>
+
+                <figure class="tv-figure" id="demo-figure">
+                  <div class="tv-figure-box">
+                    <div class="tv-spec-card">
+                      <span>繁體中文目前設定</span>
+                      <strong id="spec-zh-summary">微軟正黑體 · 18px / 1.80</strong>
+                    </div>
+                    <div class="tv-spec-card">
+                      <span>English 目前設定</span>
+                      <strong id="spec-en-summary">Arial · 17px / 1.65</strong>
+                    </div>
+                  </div>
+                  <figcaption>點上方工具列「隱藏圖片」可收起圖片；正文中的中文字與拉丁字母已自動分段套用各自的字型、字級、字距與行高。</figcaption>
+                </figure>
+
+                <blockquote>
+                  <p>Good typography is invisible until it breaks. 好的排版讓人專注在思想本身，而不是費力地在雜訊裡尋找下一行。</p>
+                </blockquote>
+
+                <ul>
+                  <li>獨立微調中英文排版參數
+                    <ul>
+                      <li>中文建議行高 1.80 以上，字距微開 0.02 em</li>
+                      <li>英文可依字型特性單獨縮小 1 px 對齊視覺高度</li>
+                    </ul>
+                  </li>
+                  <li>一鍵切換淺色、米黃護眼與深色主題</li>
+                </ul>
+
+                <p>With TextView, CJK ideographs and Latin scripts each get their own font family, size, letter-spacing, and line-height inside an isolated Shadow DOM—never conflicting with the host website's CSS.</p>
+              </article>
             </div>
 
-            <div class="tv-body-wrap">
-              <div class="tv-stage">
-                <article class="tv-article-card" aria-label="字讀閱讀模式示範文章">
-                  <h3>為什麼中英混排的長文，總是特別容易讀累？</h3>
-                  <div class="tv-article-meta">
-                    <span>編輯室專欄 · 示範文章</span>
-                    <span>2026-11-29</span>
-                    <span>閱讀時間約 2 分鐘</span>
-                  </div>
-
-                  <p>
-                    <span class="zh">在日常閱讀技術文件或深度報導時，我們經常同時面對繁體中文與</span>
-                    <span class="en">English terminology</span>
-                    <span class="zh">。當網頁沒有針對兩種文字分別設定視覺比例，方塊字與拉丁字母的</span>
-                    <span class="en">x-height</span>
-                    <span class="zh">差異，會讓段落顯得忽大忽小、閱讀節奏不自覺地斷裂。</span>
-                  </p>
-
-                  <figure class="tv-figure" id="demo-figure">
-                    <div class="tv-figure-graphic">
-                      <div class="tv-spec-card">
-                        <span>繁體中文目前設定</span>
-                        <strong id="spec-zh-summary">Noto Sans TC · 18px / 1.85</strong>
-                      </div>
-                      <div class="tv-spec-card">
-                        <span>English 目前設定</span>
-                        <strong id="spec-en-summary">Lora · 17px / 1.65</strong>
+            <!-- Floating「排版設定」Popover Panel (matches actual extension) -->
+            <div class="tv-preferences-panel" id="demo-preferences-panel" role="region" aria-label="排版設定" inert>
+              <div class="tv-preferences-clip">
+                <div class="tv-preferences-panel-top">
+                  <div class="tv-preferences-panel-heading">
+                    <span>排版設定</span>
+                    <div class="tv-scope-switch">
+                      <div class="tv-segmented" role="group" aria-label="設定套用範圍">
+                        <button type="button" data-demo-scope="page" aria-pressed="true" title="調整只儲存到這個網頁">僅本頁</button>
+                        <button type="button" data-demo-scope="all" aria-pressed="false" title="所有網頁共用同一組設定">所有頁面</button>
                       </div>
                     </div>
-                    <figcaption>圖片可一鍵隱藏或顯示；在「字讀」中，中文字段與英文字段各自套用獨立的字型、字級與字距規則。</figcaption>
-                  </figure>
+                    <button type="button" id="demo-preferences-close" aria-label="關閉排版設定">關閉</button>
+                  </div>
+                </div>
 
-                  <blockquote>
-                    <span class="en">Good typography is invisible until it breaks.</span>
-                    <span class="zh"> 好的排版讓人專注在思想本身，而不是費力地在雜訊裡尋找下一行。</span>
-                  </blockquote>
+                <section class="tv-preferences">
+                  <!-- 文字 -->
+                  <section class="tv-pref-section" aria-label="文字">
+                    <div class="tv-pref-section-head">
+                      <h3 class="tv-pref-title">文字</h3>
+                      <div class="tv-segmented" role="group" aria-label="調整的語言">
+                        <button type="button" data-lang-tab="zh" aria-pressed="true">中文</button>
+                        <button type="button" data-lang-tab="en" aria-pressed="false">英文</button>
+                      </div>
+                    </div>
 
-                  <p>
-                    <span class="en">With TextView, CJK ideographs and Latin scripts each get their own font family, size, letter-spacing, and line-height inside an isolated Shadow DOM—never conflicting with the host website's CSS.</span>
-                  </p>
-                </article>
+                    <div class="tv-pref-block">
+                      <div class="tv-pref-row">
+                        <label class="tv-pref-label" for="ctrl-size-slider">字級</label>
+                        <div class="tv-size-control">
+                          <button type="button" id="ctrl-size-minus" title="縮小字級" aria-label="縮小字級">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                          </button>
+                          <input id="ctrl-size-slider" type="range" min="0" max="11" step="1" value="3" list="demo-size-ticks" aria-label="字級">
+                          <datalist id="demo-size-ticks">
+                            <option value="0" label="12 px"></option>
+                            <option value="1" label="14 px"></option>
+                            <option value="2" label="16 px"></option>
+                            <option value="3" label="18 px"></option>
+                            <option value="4" label="20 px"></option>
+                            <option value="5" label="22 px"></option>
+                            <option value="6" label="24 px"></option>
+                            <option value="7" label="28 px"></option>
+                            <option value="8" label="32 px"></option>
+                            <option value="9" label="36 px"></option>
+                            <option value="10" label="42 px"></option>
+                            <option value="11" label="48 px"></option>
+                          </datalist>
+                          <button type="button" id="ctrl-size-plus" title="加大字級" aria-label="加大字級">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+                          </button>
+                          <output id="out-size" for="ctrl-size-slider">18 px</output>
+                        </div>
+                      </div>
+
+                      <div class="tv-pref-row">
+                        <label class="tv-pref-label" for="ctrl-line-input">行高</label>
+                        <div class="tv-stepper">
+                          <button type="button" id="ctrl-line-minus" title="減少行高" aria-label="減少行高">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                          </button>
+                          <input id="ctrl-line-input" type="number" min="1.2" max="3" step="0.05" value="1.80" aria-label="行高">
+                          <button type="button" id="ctrl-line-plus" title="增加行高" aria-label="增加行高">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="tv-pref-row">
+                        <label class="tv-pref-label" for="ctrl-font">字型</label>
+                        <select id="ctrl-font"></select>
+                      </div>
+
+                      <div class="tv-pref-row">
+                        <label class="tv-pref-label" for="ctrl-spacing-input">字距</label>
+                        <div class="tv-stepper">
+                          <button type="button" id="ctrl-spacing-minus" title="減少字距" aria-label="減少字距">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                          </button>
+                          <input id="ctrl-spacing-input" type="number" min="-0.05" max="0.3" step="0.01" value="0.02" aria-label="字距">
+                          <button type="button" id="ctrl-spacing-plus" title="增加字距" aria-label="增加字距">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+                          </button>
+                        </div>
+                      </div>
+
+                      <button type="button" class="tv-pref-link" id="ctrl-reset-lang">恢復中文預設</button>
+                    </div>
+                  </section>
+
+                  <!-- 閱讀預設 -->
+                  <section class="tv-pref-section" aria-label="閱讀預設">
+                    <div class="tv-pref-section-head">
+                      <h3 class="tv-pref-title">閱讀預設</h3>
+                    </div>
+
+                    <div class="tv-preset-row">
+                      <select id="ctrl-preset-select" aria-label="選擇閱讀預設"></select>
+                      <button type="button" class="tv-pref-primary" id="ctrl-preset-apply" title="把這組預設套用到本頁">套用</button>
+                    </div>
+
+                    <p class="tv-pref-note">新頁面使用：系統預設</p>
+                    <p class="tv-pref-note" id="ctrl-shared-preset-note" hidden>「所有頁面」模式下無法套用預設，請先切回「僅本頁」。</p>
+
+                    <div class="tv-preset-actions">
+                      <button type="button" class="tv-pref-secondary" id="ctrl-save-preset-toggle" aria-expanded="false" aria-controls="ctrl-preset-save-form">另存目前設定</button>
+                      <button type="button" class="tv-pref-secondary" id="ctrl-manage-presets" title="在設定頁改名、刪除預設或設定新頁面預設">管理預設 ↗</button>
+                    </div>
+
+                    <form class="tv-preset-save" id="ctrl-preset-save-form" hidden>
+                      <input type="text" id="ctrl-preset-name" maxlength="40" required placeholder="輸入預設名稱" aria-label="新預設名稱">
+                      <button type="submit" class="tv-pref-primary">儲存</button>
+                    </form>
+
+                    <output class="tv-pref-note" id="ctrl-preset-feedback" aria-live="polite"></output>
+                  </section>
+
+                  <!-- 更多設定 -->
+                  <details class="tv-pref-more" open>
+                    <summary>更多設定</summary>
+                    <div class="tv-pref-row">
+                      <label class="tv-pref-label" for="ctrl-toolbar-pos">工具列</label>
+                      <select id="ctrl-toolbar-pos">
+                        <option value="top">上方</option>
+                        <option value="bottom">下方</option>
+                        <option value="left">左側</option>
+                        <option value="right">右側</option>
+                      </select>
+                    </div>
+                    <p class="tv-pref-note">工具列位置會套用到所有頁面。</p>
+                  </details>
+                </section>
               </div>
-
-              <!-- Live Typography Controls -->
-              <aside class="tv-controls-panel" aria-label="即時排版控制面板">
-                <div class="tv-panel-head">
-                  <strong>排版設定（即時生效）</strong>
-                  <button type="button" class="tv-btn tv-btn-outline tv-btn-sm" id="demo-reset-btn">重設</button>
-                </div>
-
-                <div class="tv-field">
-                  <span class="tv-field-label">快速套用閱讀預設</span>
-                  <div class="tv-presets" role="group" aria-label="示範閱讀預設">
-                    <button type="button" class="tv-preset-btn" data-demo-preset="default" aria-pressed="true">預設標準</button>
-                    <button type="button" class="tv-preset-btn" data-demo-preset="sepiaBook" aria-pressed="false">米黃長文</button>
-                    <button type="button" class="tv-preset-btn" data-demo-preset="nightFocus" aria-pressed="false">夜間深讀</button>
-                    <button type="button" class="tv-preset-btn" data-demo-preset="techDoc" aria-pressed="false">技術混排</button>
-                  </div>
-                </div>
-
-                <hr class="tv-panel-divider">
-
-                <div class="tv-lang-tabs" role="tablist" aria-label="選擇調整語言">
-                  <button type="button" role="tab" id="tab-zh" aria-selected="true" data-lang-tab="zh">繁體中文</button>
-                  <button type="button" role="tab" id="tab-en" aria-selected="false" data-lang-tab="en">English</button>
-                </div>
-
-                <div class="tv-field">
-                  <label class="tv-field-label" for="ctrl-font">字型</label>
-                  <select id="ctrl-font"></select>
-                </div>
-
-                <div class="tv-field">
-                  <label class="tv-field-label" for="ctrl-size">
-                    <span>字級</span>
-                    <output id="out-size">18 px</output>
-                  </label>
-                  <input id="ctrl-size" type="range" min="13" max="28" step="1" value="18">
-                </div>
-
-                <div class="tv-field">
-                  <label class="tv-field-label" for="ctrl-spacing">
-                    <span>字距</span>
-                    <output id="out-spacing">0.02 em</output>
-                  </label>
-                  <input id="ctrl-spacing" type="range" min="-0.03" max="0.16" step="0.01" value="0.02">
-                </div>
-
-                <div class="tv-field">
-                  <label class="tv-field-label" for="ctrl-line">
-                    <span>行高</span>
-                    <output id="out-line">1.85</output>
-                  </label>
-                  <input id="ctrl-line" type="range" min="1.35" max="2.5" step="0.05" value="1.85">
-                </div>
-
-                <hr class="tv-panel-divider">
-
-                <div class="tv-field">
-                  <span class="tv-field-label">工具列停靠位置</span>
-                  <div class="tv-toolbar-pos" role="group" aria-label="工具列位置">
-                    <button type="button" data-demo-pos="top" aria-pressed="true">上方</button>
-                    <button type="button" data-demo-pos="bottom" aria-pressed="false">下方</button>
-                    <button type="button" data-demo-pos="left" aria-pressed="false">左側</button>
-                    <button type="button" data-demo-pos="right" aria-pressed="false">右側</button>
-                  </div>
-                </div>
-              </aside>
             </div>
 
             <div class="tv-toast" id="demo-toast" role="status" aria-live="polite"></div>
